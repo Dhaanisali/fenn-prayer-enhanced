@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Local plugin data when running outside Fenn (fenn.py falls back to ./.data)
+.data/
+
+# Release archives are attached to GitHub Releases, not committed
+*.zip
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

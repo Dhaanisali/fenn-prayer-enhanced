@@ -1,0 +1,142 @@
+# Prayer Companion for Fenn
+
+[![Latest release](https://img.shields.io/github/v/release/DhanishAli/fenn-prayer-companion)](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest)
+![Fenn 0.6.3](https://img.shields.io/badge/Fenn-0.6.3-7C5CFF)
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+A native prayer plugin for **Fenn 0.6.3**. It shows prayer times worked out on your
+computer, a live countdown to the next prayer and the day's schedule, and gives
+reminders on the notch. It does not track which prayers you've prayed.
+
+## Features
+
+- **Today**: a greeting, the Gregorian and Hijri dates, your city with how accurate
+  it is, the next prayer with a live countdown and progress ring, and all five
+  prayers with their times and live state (Now · until…, Up next · in…, Passed,
+  Upcoming), plus sunrise.
+- **Location**: approximate automatic detection (you can turn it off), city search,
+  up to 8 saved places, and switching between them. Manual search never depends on
+  automatic detection.
+- **Settings**: 12/24-hour clock, English/Arabic prayer names, live seconds, sunrise
+  row, 19 calculation methods, Standard/Hanafi Asr, per-prayer adjustments (±30 min),
+  Hijri day offset, reminders (5/10/15/30 min before, at prayer time, optionally
+  opening Fenn), and a button to open your data folder.
+- **Tile**: works at the small, wide and large tile sizes. The badge ring fills
+  toward the next prayer and pulses for reminders.
+
+## Install
+
+1. Download `prayer-companion-3.1.0.zip` from the
+   [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
+2. Install it with one of these:
+   - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
+   - Extract the ZIP and copy the `prayer-companion` folder into
+     `%APPDATA%\fenn\plugins\`, then restart Fenn.
+3. **Upgrading from an earlier Prayer plugin?** Delete or replace the old folder
+   (for example `%APPDATA%\fenn\plugins\fenn-prayer-companion` or `fenn-prayer`)
+   first. Two folders with the same plugin id conflict. Your settings and saved
+   places are kept; they live in `%APPDATA%\fenn\plugin-data\prayer\`. Earlier
+   versions kept prayer records in `prayer_log.json` there. This version never
+   reads, changes or deletes that file, so delete it yourself if you don't want it.
+4. Restart Fenn once, so the page opens at its full height.
+
+## Dependencies
+
+None. The plugin uses only the Python standard library and runs on the Python that
+Fenn ships (3.13). It includes `fenn.py`, the official helper that comes with
+Fenn 0.6.3.
+
+Internet is optional and used only for:
+
+| Purpose | Service |
+|---|---|
+| City search, and a selected city's UTC offset | Open-Meteo (no key) |
+| Approximate location from your IP address | GeoJS (no key) |
+| Umm al-Qura Hijri date | Aladhan (no key) |
+
+Prayer times are always calculated offline. When you are offline:
+- the Hijri date uses the tabular calendar (fix it with the Hijri day offset if needed);
+- a newly searched city uses this PC's time zone until its own offset can be fetched.
+
+Requests are cached and spaced out. Location is checked every 6 hours, a city's
+offset and the Hijri date once a day, and a failed request waits 5 minutes before
+it is tried again.
+
+## Files
+
+| File | Role |
+|---|---|
+| `plugin.toml` | Manifest (only keys Fenn 0.6.3 accepts) |
+| `main.py` | Entry point, state, navigation, events, timers, alerts |
+| `fenn.py` | Official Fenn 0.6.3 plugin helper |
+| `layout.py` | The shared page layout and row/section/card helpers |
+| `dashboard.py` | Today page and the tile |
+| `settings.py` | Settings page and its method/fine-tune sub-pages |
+| `locations.py` | Location page |
+| `times.py` | Prayer-time astronomy, Hijri dates, formatting |
+| `storage.py` | Settings and saved places: validation, migration, safe saving |
+| `api.py` | Network calls with timeouts and friendly errors |
+| `tests/` | Test suite |
+| `CHANGELOG.md` | Release history |
+| `NOTICE.md` | Third-party notices (`fenn.py`, online services) |
+
+## Notes on layout (the old blank-space bug)
+
+Earlier versions had a large empty area above the headings on Settings and
+Location. There were two causes, both confirmed:
+
+1. The page root used `justify="top"`. Fenn 0.6.3 accepts only
+   `start | center | end`. It logged `unknown variant 'top'` and **rejected every
+   page message**, so the page never updated.
+2. Header rows such as Back + title sat directly in a column with no spacer. In
+   Fenn, a row like that stretches to the full height of the column.
+
+Every page now goes through `layout.page()`: a single scrolling root anchored with
+`justify="start"`, plus helpers that always end rows with a spacer.
+
+Checking every screen in Fenn 0.6.3 turned up four more renderer rules. Each is
+now followed, and the tests check them on every screen:
+
+- A nested row after a spacer takes all the remaining width, so nothing gets
+  right-aligned. Right-hand items go straight into the row.
+- A row holding a button, placed as a card's second child, gets extra height
+  and its button drops below centre.
+- A text node that contains Arabic is laid out right to left as a whole, which
+  reverses any Latin words or digits in it. Arabic prayer names therefore always
+  sit in their own text node. Sentences, tooltips and the Hijri date use Latin
+  script.
+- `width=0` means full width only for buttons. Text inputs need a real width.
+
+Fenn reads `page_size` only when it loads a plugin. After an upgrade, restart
+Fenn once so the page opens at its full height.
+
+## Tests
+
+From the repository folder, run the suite with the Python that ships with Fenn:
+
+```powershell
+& "$env:LOCALAPPDATA\fenn\runtimes\python\python.exe" -m unittest discover -s tests -v
+```
+
+The suite checks:
+- the manifest and that every module compiles;
+- prayer times against Aladhan;
+- every screen against Fenn's view schema and the layout rules above;
+- settings persistence and offline behaviour;
+- location search, including stale results;
+- midnight, time zones and reminders;
+- a real run of `main.py` over Fenn's stdin/stdout protocol.
+
+## Licence
+
+MIT. See [`LICENSE`](LICENSE). `fenn.py` is Fenn's own helper and is **not**
+covered by the MIT licence; see [`NOTICE.md`](NOTICE.md).
+
+## Credits
+
+- Inspired by [fenn-prayer](https://github.com/mohannadnasreldin/fenn-prayer) by
+  Mohannad Nasreldin and [Prayer Companion](https://github.com/FForhad/prayer-companion)
+  by FForhad.
+- Prayer-time astronomy follows the PrayTimes method.
+- Fenn and its plugin helper `fenn.py` are by Gegucha.

@@ -1,0 +1,10 @@
+id = "prayer"
+name = "Prayer Companion"
+icon = "moon-stars"
+size = "wide"
+run = ["python", "main.py"]
+mode = "live"
+page_size = [560, 480]
+description = "Prayer times calculated offline, a live next-prayer countdown, the day's schedule, Hijri date, city search and reminders."
+author = "DhanishAli"
+version = "3.1.0"
