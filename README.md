@@ -97,6 +97,24 @@ Requests are cached and spaced out. Location is checked every 6 hours, a city's
 offset and the Hijri date once a day, and a failed request waits 5 minutes before
 it is tried again.
 
+## What it sends online
+
+The plugin makes only the requests below, all over HTTPS, with no account, API
+key, tracking or analytics. Each identifies itself as
+`Fenn-Prayer-Companion/3.1`. Nothing else leaves your computer: your settings
+and saved places stay in Fenn's plugin data folder.
+
+| When | Sent to | What is sent |
+|---|---|---|
+| You search for a city | `geocoding-api.open-meteo.com` | The city name you typed |
+| You choose a city (at most once a day per city) | `api.open-meteo.com` | That city's latitude and longitude, rounded to 4 decimals, to get its UTC offset |
+| Automatic location is on (at most every 6 hours) | `get.geojs.io` | A plain request with no data in it. GeoJS sees your IP address, which is how it estimates your city |
+| Once a day | `api.aladhan.com` | Today's date, to get the Umm al-Qura Hijri date |
+
+To make no location requests at all, turn off **Automatic location** in
+Settings or on the Location page and pick your city by hand. Prayer times are
+calculated on your computer, so they never need the internet.
+
 ## Files
 
 | File | Role |
