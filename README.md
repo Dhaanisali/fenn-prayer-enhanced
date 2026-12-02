@@ -7,7 +7,9 @@
 
 A native prayer plugin for **Fenn 0.6.3**. It shows prayer times worked out on your
 computer, a live countdown to the next prayer and the day's schedule, and gives
-reminders on the notch. It does not track which prayers you've prayed.
+reminders on the notch. It also lives on **Fenn's taskbar**: the countdown on
+the bar, a preview on hover and the day's schedule on click. It does not track
+which prayers you've prayed.
 
 ![Prayer Companion in Fenn: the Today page and the day's schedule](docs/screenshots/hero.png)
 
@@ -58,10 +60,34 @@ Makkah and the Umm al-Qura method.
   opening Fenn), and a button to open your data folder.
 - **Tile**: works at the small, wide and large tile sizes. The badge ring fills
   toward the next prayer and pulses for reminders.
+- **Taskbar** (new in 3.2): an item on Fenn's glass taskbar. See below.
+
+## On Fenn's taskbar
+
+Fenn draws the taskbar item itself, the same way it draws the notch tile and
+page. The plugin only describes what to show, so the item picks up Fenn's glass,
+theme and accent colour.
+
+| Where | What you see |
+|---|---|
+| **On the bar** | The prayer's icon with a ring that fills toward the next prayer, the countdown (`47m`) and, under it, the prayer and its time (`Asr 4:02 PM`). At prayer time it turns green and reads *Now*. |
+| **Hover** | A preview card: the next prayer, its time, a progress bar, the countdown and your city. |
+| **Click** | A popup with a countdown ring, today's five prayers (*Now* and *in…* marked), sunrise, your city, the Hijri date and an *Open full page* button. |
+| **Right-click** | Open Prayer Companion · Choose city · Settings · Hide from taskbar. |
+
+To show it:
+1. In Fenn, open **Settings › Taskbar**, turn the taskbar on, and turn on
+   *Plugin items* in its *Plugins on the bar* group.
+2. In the plugin, **Settings › Display › Show on Fenn's taskbar** turns the item
+   on or off (it is on by default; *Hide from taskbar* in the right-click menu
+   turns it off too).
+
+The bar updates once a minute. The popup counts down live (with *Live seconds*
+on) only while it is open, so the taskbar costs nothing while nobody looks.
 
 ## Install
 
-1. Download `prayer-companion-3.1.0.zip` from the
+1. Download `prayer-companion-3.2.0.zip` from the
    [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
@@ -73,7 +99,8 @@ Makkah and the Umm al-Qura method.
    places are kept; they live in `%APPDATA%\fenn\plugin-data\prayer\`. Earlier
    versions kept prayer records in `prayer_log.json` there. This version never
    reads, changes or deletes that file, so delete it yourself if you don't want it.
-4. Restart Fenn once, so the page opens at its full height.
+4. Restart Fenn once, so the page opens at its full height and the taskbar item
+   appears.
 
 ## Dependencies
 
@@ -101,7 +128,7 @@ it is tried again.
 
 The plugin makes only the requests below, all over HTTPS, with no account, API
 key, tracking or analytics. Each identifies itself as
-`Fenn-Prayer-Companion/3.1`. Nothing else leaves your computer: your settings
+`Fenn-Prayer-Companion/3.2`. Nothing else leaves your computer: your settings
 and saved places stay in Fenn's plugin data folder.
 
 | When | Sent to | What is sent |
@@ -119,11 +146,12 @@ calculated on your computer, so they never need the internet.
 
 | File | Role |
 |---|---|
-| `plugin.toml` | Manifest (only keys Fenn 0.6.3 accepts) |
-| `main.py` | Entry point, state, navigation, events, timers, alerts |
+| `plugin.toml` | Manifest (only keys Fenn 0.6.3 accepts), with the `[taskbar]` preview/popup widths |
+| `main.py` | Entry point, state, navigation, events, timers, alerts, taskbar messages |
 | `fenn.py` | Official Fenn 0.6.3 plugin helper |
 | `layout.py` | The shared page layout and row/section/card helpers |
 | `dashboard.py` | Today page and the tile |
+| `taskbar.py` | Taskbar item, hover preview and click popup |
 | `settings.py` | Settings page and its method/fine-tune sub-pages |
 | `locations.py` | Location page |
 | `times.py` | Prayer-time astronomy, Hijri dates, formatting |
@@ -174,7 +202,10 @@ From the repository folder, run the suite with the Python that ships with Fenn:
 The suite checks:
 - the manifest and that every module compiles;
 - prayer times against Aladhan;
-- every screen against Fenn's view schema and the layout rules above;
+- every screen, and the taskbar preview and popup, against Fenn's view schema
+  and the layout rules above;
+- the taskbar item, its right-click menu, hiding it, and that the popup only
+  redraws while it is open;
 - settings persistence and offline behaviour;
 - location search, including stale results;
 - midnight, time zones and reminders;

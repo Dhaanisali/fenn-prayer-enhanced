@@ -74,6 +74,8 @@ def view(c):
         L.labelled("Prayer names", fenn.chips("set:names", ["English", "العربية"], selected=1 if s["names"] == "ar" else 0)),
         L.toggle_line("set:seconds", s["seconds"], "Live seconds in countdown"),
         L.toggle_line("set:show_sunrise", s["show_sunrise"], "Show sunrise time", "When the Fajr time ends"),
+        L.toggle_line("set:taskbar", s["taskbar"], "Show on Fenn's taskbar",
+                      "Countdown on the bar, schedule on click"),
         L.note("Colours follow Fenn's theme and accent colour automatically."),
     ], gap=10)
 

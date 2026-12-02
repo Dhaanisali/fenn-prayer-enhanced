@@ -14,7 +14,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "Fenn-Prayer-Companion/3.1"
+USER_AGENT = "Fenn-Prayer-Companion/3.2"
 TIMEOUT = 10
 
 

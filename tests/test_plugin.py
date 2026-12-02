@@ -31,7 +31,7 @@ import fenn  # noqa: E402
 
 # Fenn 0.6.3's plugin.toml keys (from Fenn's own error message for unknown keys).
 MANIFEST_KEYS = {"id", "name", "icon", "size", "run", "mode", "interval", "hotkey", "accepts_files",
-                 "page_size", "requires", "description", "author", "version"}
+                 "page_size", "requires", "description", "author", "version", "taskbar"}
 JUSTIFY = {"start", "center", "end"}          # Fenn rejects anything else ("top" etc.)
 ALIGN = {"start", "center", "end"}
 TEXT_SIZES = {"small", "body", "title", "big", "huge"}
@@ -667,6 +667,64 @@ class BehaviourTests(unittest.TestCase):
             env.c.draw()
             self.assertEqual(len(env.sent.messages), n, "identical surfaces are not re-sent")
             self.assertEqual(env.app._events, {}, "no per-id handlers are registered")
+        finally:
+            env.close()
+
+
+class TaskbarTests(unittest.TestCase):
+    """Fenn's taskbar item, hover preview and click popup."""
+
+    def check(self, view, where):
+        ch = Checker(self, where)
+        ch.walk(view)
+        ch.finish()
+
+    def test_bar_preview_popup(self):
+        for settings in (MANUAL, {"auto": False}):          # with a city, and with none
+            env = Env(settings=settings)
+            try:
+                env.c.draw()
+                bar = env.sent.last("bar")
+                self.assertTrue(bar["segments"], "the item is on the bar")
+                self.assertEqual([m["id"] for m in bar["menu"]][0], "bar:open")
+                self.check(env.sent.last("preview")["view"], "preview")
+                self.check(env.sent.last("popup")["view"], "popup")
+                if settings is MANUAL:
+                    seg = bar["segments"][0]
+                    self.assertEqual(seg["sub"], "Asr 4:02 PM")  # 15:15 in Makkah, Hanafi
+                    self.assertEqual(seg["text"], "47m")
+                    self.assertTrue(0 < seg["ring"] < 1)
+                    self.assertIn("Prayer times", env.sent.last("popup")["title"])
+            finally:
+                env.close()
+
+    def test_menu_and_hide(self):
+        env = Env(settings=MANUAL)
+        try:
+            env.c.draw()
+            env.event("bar:settings")
+            self.assertEqual(env.c.view, "settings")
+            self.assertTrue(any(m["type"] == "show" for m in env.sent.messages))
+            env.event("bar:hide")
+            self.assertEqual(env.sent.last("bar")["segments"], [], "hidden: off the bar")
+            self.assertFalse(env.c.store.settings["taskbar"])
+            env.event("set:taskbar", True, "change")
+            self.assertTrue(env.sent.last("bar")["segments"])
+        finally:
+            env.close()
+
+    def test_popup_redraws_only_while_open(self):
+        env = Env(settings=MANUAL)
+        try:
+            env.app.page_open = False
+            env.c.draw()
+            n = len([m for m in env.sent.messages if m["type"] == "popup"])
+            env.utc += timedelta(minutes=1)
+            env.c.refresh_clock()
+            env.c.draw()
+            self.assertEqual(len([m for m in env.sent.messages if m["type"] == "popup"]), n)
+            env.c.on_surface({"type": "popup_open"})
+            self.assertGreater(len([m for m in env.sent.messages if m["type"] == "popup"]), n)
         finally:
             env.close()
 

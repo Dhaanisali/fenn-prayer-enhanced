@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.2.0 — 2026-12-02
+
+### Added
+- **Fenn taskbar item.** The countdown to the next prayer sits on Fenn's glass
+  taskbar, with the prayer's icon ringed by progress and the prayer and its time
+  underneath. It turns green and reads *Now* at prayer time.
+- **Hover preview:** the next prayer, its time, a progress bar and your city.
+- **Click popup:** a countdown ring, today's five prayers with *Now* and *in…*
+  marked, sunrise, your city, the Hijri date and *Open full page*.
+- **Right-click menu:** Open Prayer Companion, Choose city, Settings, Hide from
+  taskbar.
+- **Settings › Display › Show on Fenn's taskbar** turns the item on or off
+  (on by default).
+- A `[taskbar]` table in `plugin.toml` (preview and popup widths).
+- Tests for the taskbar item, menu, hiding, and popup redraws.
+
+### Changed
+- The popup's countdown ticks every second only while it is open; the bar
+  updates once a minute.
+
 ## 3.1.0 — 2026-12-02
 
 ### Removed

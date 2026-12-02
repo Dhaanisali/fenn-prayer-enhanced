@@ -32,6 +32,7 @@ import api
 import times
 import layout
 import dashboard
+import taskbar
 import settings as settings_view
 import locations as locations_view
 from storage import REMIND_OPTIONS, Store, clean_place, same_place
@@ -81,6 +82,7 @@ class Controller:
         self._memo = {}
         self.utcnow = lambda: datetime.now(timezone.utc)   # replaceable in tests
         self.device_offset = device_offset
+        self.surfaces = {"taskbar": False, "popup": False, "preview": False}   # Fenn's taskbar state
         self.refresh_clock()
 
     # Time and place ---------------------------------------------------------------
@@ -297,6 +299,29 @@ class Controller:
             self.sent[surface] = raw
             fenn.emit(message)
 
+    def draw_taskbar(self, m):
+        """Fenn's taskbar item, plus its preview and popup (each sent once at start
+        so Fenn knows hover and click open them, then only while visible)."""
+        if not self.store.settings["taskbar"]:
+            self.send("bar", {"type": "bar", "segments": []})   # nothing to show: off the bar
+            return
+        self.send("bar", taskbar.bar(self, m))
+        if self.surfaces["preview"] or "preview" not in self.sent:
+            self.send("preview", {"type": "preview", "view": taskbar.preview(self, m)})
+        if self.surfaces["popup"] or "popup" not in self.sent:
+            view, title = taskbar.popup(self, m)
+            self.send("popup", {"type": "popup", "view": view, "title": title})
+
+    def on_surface(self, msg):
+        t = str(msg.get("type") or "")
+        if t == "taskbar":
+            self.surfaces["taskbar"] = bool(msg.get("on"))
+        elif t.startswith(("popup_", "preview_")):
+            kind, _, state = t.partition("_")
+            self.surfaces[kind] = state == "open"
+        self.refresh_clock()
+        self.draw()
+
     def page_view(self, m):
         if self.view == "location":
             return locations_view.view(self)
@@ -321,6 +346,7 @@ class Controller:
                 badge = None
             self.send("badge", {"type": "badge", "badge": badge})
             self.send("active", {"type": "active", "active": bool(self.alert)})
+            self.draw_taskbar(m)
             if self.app.page_open or "page" not in self.sent:
                 self.send("page", {"type": "page", "view": self.page_view(m), "actions": layout.PAGE_ACTIONS})
         except Exception as exc:
@@ -342,7 +368,8 @@ class Controller:
             if self.now.second < 2 or self.today != old_day:
                 self.maintain()
             self.draw()
-        elif self.app.page_open and self.view == "home" and self.store.settings["seconds"]:
+        elif self.store.settings["seconds"] and ((self.app.page_open and self.view == "home")
+                                                 or self.surfaces["popup"]):
             self.draw()
         elif time.monotonic() < self.pulse_until + 2:
             self.draw()
@@ -434,7 +461,8 @@ class Controller:
         elif eid == "set:remind":
             i = _index(value)
             s["remind"] = REMIND_OPTIONS[i] if 0 <= i < len(REMIND_OPTIONS) else s["remind"]
-        elif eid in ("set:alerts", "set:at_time", "set:open_on_alert", "set:seconds", "set:show_sunrise"):
+        elif eid in ("set:alerts", "set:at_time", "set:open_on_alert", "set:seconds", "set:show_sunrise",
+                     "set:taskbar"):
             s[eid[4:]] = bool(value)
         elif eid == "set:method":
             self.sub = "method"
@@ -463,6 +491,14 @@ class Controller:
                 s["adjust"] = {k: 0 for k in s["adjust"]}
                 s["hijri_adjust"] = 0
                 changed_calc = True
+        # Taskbar menu and popup
+        elif eid in ("bar:open", "bar:location", "bar:settings"):
+            self.navigate({"bar:open": "home", "bar:location": "location", "bar:settings": "settings"}[eid])
+            fenn.emit({"type": "close_popup"})
+            self.app.show()
+        elif eid == "bar:hide":
+            s["taskbar"] = False
+            self.store.save_settings()
         elif eid == "data:open":
             self.app.open(self.store.data_dir)
         elif eid == "notice:close":
@@ -502,6 +538,12 @@ def main():
     app.on_message("event")(c.on_event)
     app.on_message("bg")(c.on_bg)
     app.on_message("layout")(c.on_layout)
+    for t in ("taskbar", "popup_open", "popup_close", "preview_open", "preview_close"):
+        app.on_message(t)(c.on_surface)
+
+    @app.on_message("hello")
+    def _hello(m):
+        c.surfaces["taskbar"] = bool(m.get("taskbar", False))
     for t in ("hello", "theme"):
         app.on_message(t)(lambda m: c.draw())
 
