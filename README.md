@@ -9,6 +9,40 @@ A native prayer plugin for **Fenn 0.6.3**. It shows prayer times worked out on y
 computer, a live countdown to the next prayer and the day's schedule, and gives
 reminders on the notch. It does not track which prayers you've prayed.
 
+![Prayer Companion in Fenn: the Today page and the day's schedule](docs/screenshots/hero.png)
+
+## Screenshots
+
+All screenshots are of the plugin running in Fenn 0.6.3, using a demo setup with
+Makkah and the Umm al-Qura method.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/location.png" alt="Location page: active city, automatic detection and city search"></td>
+    <td width="50%"><img src="docs/screenshots/saved-places.png" alt="Saved places: switch between cities"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Location</b>: active city, automatic detection, city search</td>
+    <td align="center"><b>Saved places</b>: switch cities in one click</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings: clock format, prayer names, countdown and sunrise options"></td>
+    <td width="50%"><img src="docs/screenshots/calculation.png" alt="Prayer calculation settings: Asr time, method, adjustments"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Settings</b>: display options</td>
+    <td align="center"><b>Calculation</b>: Asr time, method, time adjustments</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/methods.png" alt="Calculation method picker with 19 methods"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/tile.png" alt="Notch tile showing the next prayer and countdown" width="174"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>19 calculation methods</b>, with angles shown</td>
+    <td align="center"><b>Notch tile</b>: next prayer at a glance</td>
+  </tr>
+</table>
+
 ## Features
 
 - **Today**: a greeting, the Gregorian and Hijri dates, your city with how accurate
