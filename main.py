@@ -337,9 +337,10 @@ class Controller:
                 self.alert = None
             m = self.model()
             self.send("tile", {"type": "tile", "view": dashboard.tile(self, m)})
-            if time.monotonic() < self.pulse_until:
+            s = self.store.settings
+            if s["notch_pulse"] and time.monotonic() < self.pulse_until:
                 badge = {"kind": "pulse"}
-            elif m and m["next"]:
+            elif s["notch"] and m and m["next"]:
                 badge = {"kind": "ring", "progress": round(m["progress"], 3),
                          "label": self.name(m["next"]["name"], m["next"]["dt"].date())}
             else:
@@ -462,7 +463,7 @@ class Controller:
             i = _index(value)
             s["remind"] = REMIND_OPTIONS[i] if 0 <= i < len(REMIND_OPTIONS) else s["remind"]
         elif eid in ("set:alerts", "set:at_time", "set:open_on_alert", "set:seconds", "set:show_sunrise",
-                     "set:taskbar"):
+                     "set:taskbar", "set:notch", "set:notch_pulse"):
             s[eid[4:]] = bool(value)
         elif eid == "set:method":
             self.sub = "method"

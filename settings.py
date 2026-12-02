@@ -76,6 +76,10 @@ def view(c):
         L.toggle_line("set:show_sunrise", s["show_sunrise"], "Show sunrise time", "When the Fajr time ends"),
         L.toggle_line("set:taskbar", s["taskbar"], "Show on Fenn's taskbar",
                       "Countdown on the bar, schedule on click"),
+        L.toggle_line("set:notch", s["notch"], "Next prayer on the notch",
+                      "The name and countdown ring in the top pill"),
+        L.toggle_line("set:notch_pulse", s["notch_pulse"], "Pulse at prayer time",
+                      "The top pill pulses when a prayer begins"),
         L.note("Colours follow Fenn's theme and accent colour automatically."),
     ], gap=10)
 

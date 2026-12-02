@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **Notch toggles** in *Settings › Display*: *Next prayer on the notch* shows or
+  hides the prayer name and countdown ring in Fenn's top pill, and *Pulse at
+  prayer time* turns the pill's pulse on or off. Both are on by default.
+
 ## 3.2.1 — 2026-12-02
 
 ### Changed

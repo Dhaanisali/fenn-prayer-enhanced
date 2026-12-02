@@ -36,6 +36,8 @@ DEFAULTS = {
     "at_time": True,          # remind when a prayer time begins
     "open_on_alert": False,   # also open the notch on the plugin's page
     "taskbar": True,          # countdown widget pinned above the Windows taskbar
+    "notch": True,            # next prayer ring in the top notch pill
+    "notch_pulse": True,      # pulse the notch pill when a prayer time begins
 }
 
 
@@ -82,7 +84,8 @@ def clean_settings(raw):
     s["adjust"] = dict(DEFAULTS["adjust"])
     if not isinstance(raw, dict):
         return s
-    for key in ("auto", "clock24", "show_sunrise", "seconds", "alerts", "at_time", "open_on_alert", "taskbar"):
+    for key in ("auto", "clock24", "show_sunrise", "seconds", "alerts", "at_time", "open_on_alert", "taskbar",
+                "notch", "notch_pulse"):
         if isinstance(raw.get(key), bool):
             s[key] = raw[key]
     if raw.get("method") in METHODS:
