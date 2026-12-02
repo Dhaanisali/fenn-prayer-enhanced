@@ -136,7 +136,10 @@ next to your other plugin items and the clock.
 3. **Upgrading from an earlier Prayer plugin?** Delete or replace the old folder
    (for example `%APPDATA%\fenn\plugins\fenn-prayer-companion` or `fenn-prayer`)
    first. Two folders with the same plugin id conflict. Your settings and saved
-   places are kept; they live in `%APPDATA%\fenn\plugin-data\prayer\`. Earlier
+   places are kept; they live in `%APPDATA%\fenn\plugin-data\prayer-enhanced\`.
+   The plugin id is `prayer-enhanced` (it was `prayer` before 3.2.0); on its first
+   run the plugin copies your settings and saved places from the old
+   `plugin-data\prayer\` folder, which it leaves untouched. Earlier
    versions kept prayer records in `prayer_log.json` there. This version never
    reads, changes or deletes that file, so delete it yourself if you don't want it.
 4. Restart Fenn once, so the page opens at its full height and the taskbar item

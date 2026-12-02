@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The plugin id is now `prayer-enhanced` (was `prayer`), so Fenn keeps its data
+  in `plugin-data\prayer-enhanced`. On the first run the plugin copies your
+  settings and saved places from the old `plugin-data\prayer` folder and leaves
+  that folder untouched.
+
 ## 3.2.0 — 2026-12-02
 
 ### Added

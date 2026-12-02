@@ -287,7 +287,7 @@ class ManifestAndModules(unittest.TestCase):
         with open(os.path.join(ROOT, "plugin.toml"), "rb") as f:
             m = tomllib.load(f)
         self.assertFalse(set(m) - MANIFEST_KEYS, f"keys Fenn 0.6.3 rejects: {set(m) - MANIFEST_KEYS}")
-        self.assertEqual(m["id"], "prayer")      # same id keeps existing prayer records
+        self.assertEqual(m["id"], "prayer-enhanced")   # settings from the old "prayer" id are carried over
         self.assertEqual(m["run"], ["python", "main.py"])
         self.assertIn(m["size"], {"small", "wide", "large"})
         self.assertIn(m["mode"], {"live", "poll"})
@@ -671,6 +671,50 @@ class BehaviourTests(unittest.TestCase):
             env.close()
 
 
+class IdMigrationTests(unittest.TestCase):
+    """The id changed from "prayer" to "prayer-enhanced": settings must carry over."""
+
+    def test_settings_carried_over_once(self):
+        root = tempfile.mkdtemp(prefix="prayer-ids-")
+        try:
+            old, new = os.path.join(root, "prayer"), os.path.join(root, "prayer-enhanced")
+            os.makedirs(old)
+            with open(os.path.join(old, "settings.json"), "w", encoding="utf-8") as f:
+                json.dump(MANUAL, f)
+            os.makedirs(new)
+            env = Env(data_dir=new)
+            try:
+                self.assertFalse(env.c.store.settings["auto"])
+                self.assertEqual(env.c.place()["name"], "Makkah")
+                self.assertTrue(os.path.exists(os.path.join(old, "settings.json")), "the old file is left alone")
+            finally:
+                env.close()
+            # Once the new folder has settings, the old folder is never read again.
+            with open(os.path.join(old, "settings.json"), "w", encoding="utf-8") as f:
+                json.dump({"auto": True}, f)
+            env = Env(data_dir=new)
+            try:
+                self.assertFalse(env.c.store.settings["auto"])
+            finally:
+                env.close()
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_fresh_install_without_old_data(self):
+        root = tempfile.mkdtemp(prefix="prayer-ids-")
+        try:
+            new = os.path.join(root, "prayer-enhanced")
+            os.makedirs(new)
+            env = Env(data_dir=new)
+            try:
+                self.assertTrue(env.c.store.settings["auto"], "defaults")
+                self.assertFalse(os.path.exists(os.path.join(root, "prayer")))
+            finally:
+                env.close()
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+
 class TaskbarTests(unittest.TestCase):
     """Fenn's taskbar item, hover preview and click popup."""
 
@@ -733,7 +777,7 @@ class ProtocolRun(unittest.TestCase):
     """Runs main.py exactly as Fenn does and talks to it over stdin/stdout."""
 
     def run_plugin(self, data_dir, lines, settle=1.5):
-        env = dict(os.environ, FENN_DATA_DIR=data_dir, FENN_PLUGIN_ID="prayer", FENN_PROTOCOL="1",
+        env = dict(os.environ, FENN_DATA_DIR=data_dir, FENN_PLUGIN_ID="prayer-enhanced", FENN_PROTOCOL="1",
                    FENN_VERSION="0.6.3", FENN_THEME="dark", FENN_ACCENT="#7C5CFF", PYTHONIOENCODING="utf-8",
                    HTTPS_PROXY="http://127.0.0.1:9", HTTP_PROXY="http://127.0.0.1:9", NO_PROXY="")
         p = subprocess.Popen([sys.executable, "-I", "main.py"], cwd=ROOT, env=env, stdin=subprocess.PIPE,

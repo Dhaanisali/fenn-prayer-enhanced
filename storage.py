@@ -106,10 +106,44 @@ def clean_settings(raw):
     return s
 
 
+OLD_DATA_DIR = "prayer"   # the plugin's id (and data folder) before 3.2.0
+
+
+def migrate_old_data(data_dir):
+    """Copies settings and saved places from the old plugin id's data folder.
+
+    Fenn keeps each plugin's data in plugin-data/<id>. The id changed from
+    "prayer" to "prayer-enhanced", so on the first run under the new id the
+    old files are copied over (never moved or changed) so nothing is lost.
+    Returns True when files were copied.
+    """
+    import os
+    import shutil
+    old = os.path.join(os.path.dirname(os.path.normpath(data_dir)), OLD_DATA_DIR)
+    if os.path.normcase(os.path.abspath(old)) == os.path.normcase(os.path.abspath(data_dir)):
+        return False
+    if os.path.exists(os.path.join(data_dir, SETTINGS + ".json")):
+        return False
+    if not os.path.isfile(os.path.join(old, SETTINGS + ".json")):
+        return False
+    copied = False
+    for name in (SETTINGS, CACHE):
+        src = os.path.join(old, name + ".json")
+        if os.path.isfile(src):
+            try:
+                shutil.copy2(src, os.path.join(data_dir, name + ".json"))
+                copied = True
+            except OSError:
+                pass
+    return copied
+
+
 class Store:
     def __init__(self, app):
         self.app = app
         self.data_dir = app.data_dir
+        if migrate_old_data(self.data_dir):
+            app.log("settings carried over from the previous plugin id", "info")
         self.settings = clean_settings(app.load(SETTINGS, {}))
         cache = app.load(CACHE, {})
         self.cache = cache if isinstance(cache, dict) else {}

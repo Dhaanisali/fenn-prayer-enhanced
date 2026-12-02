@@ -116,7 +116,7 @@ def view(c):
     data = L.card([
         L.section("Your data", "bookmark-simple"),
         L.note("Settings and saved places are kept on this computer, including across updates."),
-        L.line([fenn.column([fenn.text("Data folder"), L.caption("plugin-data\\prayer")], gap=0)],
+        L.line([fenn.column([fenn.text("Data folder"), L.caption("plugin-data\\prayer-enhanced")], gap=0)],
                fenn.button("data:open", label="Open folder", icon="list")),
     ], gap=8)
 
