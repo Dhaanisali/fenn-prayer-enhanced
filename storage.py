@@ -106,7 +106,7 @@ def clean_settings(raw):
     return s
 
 
-OLD_DATA_DIR = "prayer"   # the plugin's id (and data folder) before 3.2.0
+OLD_DATA_DIR = "prayer"   # the plugin's id (and data folder) up to 3.2.0
 
 
 def migrate_old_data(data_dir):

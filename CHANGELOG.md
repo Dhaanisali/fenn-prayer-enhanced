@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.2.1 — 2026-12-02
 
 ### Changed
 - The plugin id is now `prayer-enhanced` (was `prayer`), so Fenn keeps its data

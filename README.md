@@ -127,7 +127,7 @@ next to your other plugin items and the clock.
 
 ## Install
 
-1. Download `prayer-companion-3.2.0.zip` from the
+1. Download `prayer-companion-3.2.1.zip` from the
    [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
@@ -137,7 +137,7 @@ next to your other plugin items and the clock.
    (for example `%APPDATA%\fenn\plugins\fenn-prayer-companion` or `fenn-prayer`)
    first. Two folders with the same plugin id conflict. Your settings and saved
    places are kept; they live in `%APPDATA%\fenn\plugin-data\prayer-enhanced\`.
-   The plugin id is `prayer-enhanced` (it was `prayer` before 3.2.0); on its first
+   The plugin id is `prayer-enhanced` (it was `prayer` up to 3.2.0); on its first
    run the plugin copies your settings and saved places from the old
    `plugin-data\prayer\` folder, which it leaves untouched. Earlier
    versions kept prayer records in `prayer_log.json` there. This version never

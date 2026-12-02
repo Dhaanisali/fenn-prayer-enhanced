@@ -7,7 +7,7 @@ mode = "live"
 page_size = [560, 480]
 description = "Prayer times calculated offline, a live next-prayer countdown, the day's schedule, Hijri date, city search and reminders."
 author = "DhanishAli"
-version = "3.2.0"
+version = "3.2.1"
 
 [taskbar]
 preview_width = 280
