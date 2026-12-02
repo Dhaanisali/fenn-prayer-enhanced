@@ -45,6 +45,8 @@ Makkah and the Umm al-Qura method.
   </tr>
 </table>
 
+Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
+
 ## Features
 
 - **Today**: a greeting, the Gregorian and Hijri dates, your city with how accurate
@@ -60,30 +62,68 @@ Makkah and the Umm al-Qura method.
   opening Fenn), and a button to open your data folder.
 - **Tile**: works at the small, wide and large tile sizes. The badge ring fills
   toward the next prayer and pulses for reminders.
-- **Taskbar** (new in 3.2): an item on Fenn's glass taskbar. See below.
+- **Taskbar** (new in 3.2): the countdown on Fenn's glass taskbar, a preview on
+  hover, today's schedule on click, and a right-click menu. See
+  [On Fenn's taskbar](#on-fenns-taskbar).
 
 ## On Fenn's taskbar
 
-Fenn draws the taskbar item itself, the same way it draws the notch tile and
-page. The plugin only describes what to show, so the item picks up Fenn's glass,
-theme and accent colour.
+New in 3.2. The next prayer is always one glance away on Fenn's glass taskbar,
+next to your other plugin items and the clock.
+
+<p align="center">
+  <img src="docs/screenshots/taskbar-bar.png" alt="Prayer Companion on Fenn's taskbar: a ring round the Fajr icon, 8h 43m, and Fajr 5:22 AM underneath" width="480">
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/taskbar-preview.png" alt="Hover preview: next prayer Fajr at 5:22 AM tomorrow, a progress bar, starts in 8h 43m, Makkah"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/taskbar-popup.png" alt="Click popup: a 15% countdown ring with 8h 43m 35s to Fajr, today's prayers with Isha marked Now, the city, the Hijri date and Open full page" width="300"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Hover</b>: the next prayer at a glance</td>
+    <td align="center"><b>Click</b>: today's schedule with a live countdown</td>
+  </tr>
+</table>
+
+### What each part shows
 
 | Where | What you see |
 |---|---|
-| **On the bar** | The prayer's icon with a ring that fills toward the next prayer, the countdown (`47m`) and, under it, the prayer and its time (`Asr 4:02 PM`). At prayer time it turns green and reads *Now*. |
-| **Hover** | A preview card: the next prayer, its time, a progress bar, the countdown and your city. |
-| **Click** | A popup with a countdown ring, today's five prayers (*Now* and *in…* marked), sunrise, your city, the Hijri date and an *Open full page* button. |
-| **Right-click** | Open Prayer Companion · Choose city · Settings · Hide from taskbar. |
+| **On the bar** | The next prayer's icon inside a ring that fills as its time nears, the countdown (`8h 43m`, `47m`, `<1m`), and under it the prayer and its time (`Fajr 5:22 AM`). |
+| **Hover** | A preview card: *Next prayer* with *Today* or *Tomorrow*, the prayer's name, its time, a progress bar, *Starts in…* and your city. |
+| **Click** | A popup: a ring with how far through the wait you are, the next prayer and a live countdown to the second; then today's five prayers with sunrise, where the prayer whose time is running is marked *Now* and the next one *in…*; then your city, the Hijri date and **Open full page**. |
+| **Right-click** | **Open Prayer Companion** · **Choose city** · **Settings** · **Hide from taskbar**. The first three open the notch on that page. |
 
-To show it:
+### States
+
+| When | On the bar |
+|---|---|
+| Waiting for the next prayer | The countdown in your accent colour, with the ring filling up. |
+| A prayer's time has begun (with *Alert when a prayer time begins* on) | A full green ring, **Now** and *Time for Isha*. The popup shows the alert with **Dismiss**. It goes back to the countdown after 20 minutes or when dismissed. |
+| No city chosen yet | *Prayer · Set a city* in orange. A click opens a popup with **Choose city**. |
+
+### Turning it on
+
 1. In Fenn, open **Settings › Taskbar**, turn the taskbar on, and turn on
    *Plugin items* in its *Plugins on the bar* group.
 2. In the plugin, **Settings › Display › Show on Fenn's taskbar** turns the item
-   on or off (it is on by default; *Hide from taskbar* in the right-click menu
-   turns it off too).
+   on or off. It is on by default, and *Hide from taskbar* in the right-click
+   menu turns it off as well.
 
-The bar updates once a minute. The popup counts down live (with *Live seconds*
-on) only while it is open, so the taskbar costs nothing while nobody looks.
+### Good to know
+
+- It follows your settings: the 12/24-hour clock, *Live seconds* (the popup's
+  countdown), *Show sunrise time* and, in the popup and preview, Arabic prayer
+  names. The bar itself always uses Latin names, because Fenn would reverse a
+  time written next to Arabic text.
+- Fenn draws the item, so it uses Fenn's glass, light or dark theme and accent
+  colour, and moves with the rest of the bar.
+- It is light on resources. The bar changes once a minute. The popup ticks
+  every second only while it is open, and the preview redraws only while you
+  hover. Nothing runs in the background apart from the plugin itself.
+- Fenn hides its taskbar while a full-screen app is in front; the item comes
+  back with it.
 
 ## Install
 
