@@ -6,6 +6,20 @@
 - **Notch toggles** in *Settings › Display*: *Next prayer on the notch* shows or
   hides the prayer name and countdown ring in Fenn's top pill, and *Pulse at
   prayer time* turns the pill's pulse on or off. Both are on by default.
+- **Updates itself:** copying new files over the installed ones makes the
+  plugin restart within a few seconds, with no Fenn restart.
+
+### Changed
+- **Colour and icons everywhere.** Each prayer has its own colour (Fajr orange,
+  Sunrise gold, Dhuhr blue, Asr teal, Maghrib pink, Isha purple), and headers,
+  sections and settings have tinted icon badges.
+- Today: the city and the date are two small cards side by side; the
+  next-prayer card (ring, countdown and progress bar) takes that prayer's
+  colour; the current or next prayer sits on its own highlighted card, and
+  passed prayers turn grey with a tick.
+- Settings and Location: a coloured icon on every row.
+- Taskbar popup and preview: prayer colours and icons, a *Starts in* label and a
+  progress bar under the countdown.
 
 ## 3.2.1 — 2026-12-02
 

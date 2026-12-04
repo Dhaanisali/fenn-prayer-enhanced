@@ -31,9 +31,9 @@ def method_page(c):
     ])
 
 
-def adjust_row(key, label, icon, value, unit="min", latin=None):
+def adjust_row(key, label, icon, value, unit="min", latin=None, colour=None):
     latin = latin or label   # tooltips are sentences: keep them in Latin script
-    return L.line([fenn.icon(icon, size=16, color="accent"), fenn.text(label)], [
+    return L.line([L.badge(icon, colour, 26), fenn.text(label)], [
         fenn.button(f"adj:{key}:minus", icon="minus", tooltip=f"{latin} one {unit} earlier"),
         fenn.text(_signed(value, unit), mono=True, color="accent" if value else "dim"),
         fenn.button(f"adj:{key}:plus", icon="plus", tooltip=f"{latin} one {unit} later"),
@@ -45,11 +45,12 @@ def adjust_page(c):
     rows = [L.section("Prayer times", "clock"),
             L.note("Minutes added to the calculated times (up to ±30).")]
     for p in PRAYERS:
-        rows.append(adjust_row(p, c.name(p), L.PRAYER_ICONS[p], s["adjust"][p], latin=c.inline_name(p)))
+        rows.append(adjust_row(p, c.name(p), L.PRAYER_ICONS[p], s["adjust"][p], latin=c.inline_name(p),
+                               colour=L.PRAYER_HEX[p]))
     hijri = L.card([
         L.section("Hijri date", "calendar-blank"),
         L.note("Use this if your local moon sighting differs. Today: " + c.hijri_text()),
-        adjust_row("hijri", "Day offset", "moon", s["hijri_adjust"], "day"),
+        adjust_row("hijri", "Day offset", "moon", s["hijri_adjust"], "day", colour=L.GREEN),
     ])
     hdr = L.header("Fine-tune times", "Match your local mosque timetable", "sliders-horizontal",
                    fenn.button("sub:back", label="Back", icon="arrow-left"))
@@ -72,14 +73,15 @@ def view(c):
         L.section("Display", "eye"),
         L.labelled("Clock", fenn.chips("set:clock", ["12-hour", "24-hour"], selected=1 if s["clock24"] else 0)),
         L.labelled("Prayer names", fenn.chips("set:names", ["English", "العربية"], selected=1 if s["names"] == "ar" else 0)),
-        L.toggle_line("set:seconds", s["seconds"], "Live seconds in countdown"),
-        L.toggle_line("set:show_sunrise", s["show_sunrise"], "Show sunrise time", "When the Fajr time ends"),
+        L.toggle_line("set:seconds", s["seconds"], "Live seconds in countdown", None, "timer", L.BLUE),
+        L.toggle_line("set:show_sunrise", s["show_sunrise"], "Show sunrise time", "When the Fajr time ends",
+                      "sun-dim", L.GOLD),
         L.toggle_line("set:taskbar", s["taskbar"], "Show on Fenn's taskbar",
-                      "Countdown on the bar, schedule on click"),
+                      "Countdown on the bar, schedule on click", "clock-countdown", L.TEAL),
         L.toggle_line("set:notch", s["notch"], "Next prayer on the notch",
-                      "The name and countdown ring in the top pill"),
+                      "The name and countdown ring in the top pill", "moon-stars", L.VIOLET),
         L.toggle_line("set:notch_pulse", s["notch_pulse"], "Pulse at prayer time",
-                      "The top pill pulses when a prayer begins"),
+                      "The top pill pulses when a prayer begins", "bell-simple-ringing", L.ORANGE),
         L.note("Colours follow Fenn's theme and accent colour automatically."),
     ], gap=10)
 
@@ -87,41 +89,41 @@ def view(c):
         L.section("Prayer calculation", "calculator"),
         L.labelled("Asr time", fenn.chips("set:school", ["Standard", "Hanafi"], selected=s["school"]),
                    "Hanafi starts Asr later (shadow twice an object's length)."),
-        L.line([fenn.column([fenn.text("Method"), L.caption(METHODS[s["method"]][0])], gap=0)],
-               fenn.button("set:method", label="Change", icon="list")),
-        L.line([fenn.column([fenn.text("Time adjustments"),
-                             L.caption(f"{adjusted} adjusted" if adjusted else "All as calculated")], gap=0)],
-               fenn.button("set:adjust", label="Adjust", icon="sliders-horizontal")),
+        L.setting("Method", METHODS[s["method"]][0], fenn.button("set:method", label="Change", icon="list"),
+                  "calculator", L.TEAL),
+        L.setting("Time adjustments", f"{adjusted} adjusted" if adjusted else "All as calculated",
+                  fenn.button("set:adjust", label="Adjust", icon="sliders-horizontal"), "sliders-horizontal", L.BLUE),
     ], gap=10)
 
     remind = [
         L.section("Reminders", "alarm"),
-        L.toggle_line("set:alerts", s["alerts"], "Prayer reminders", "Shown on Fenn's notch"),
+        L.toggle_line("set:alerts", s["alerts"], "Prayer reminders", "Shown on Fenn's notch", "bell-simple-ringing", L.ORANGE),
     ]
     if s["alerts"]:
         labels = ["Off"] + [f"{m} min" for m in REMIND_OPTIONS[1:]]
         remind += [
             L.labelled("Remind me before", fenn.chips("set:remind", labels,
                                                       selected=REMIND_OPTIONS.index(s["remind"]))),
-            L.toggle_line("set:at_time", s["at_time"], "Alert when a prayer time begins"),
+            L.toggle_line("set:at_time", s["at_time"], "Alert when a prayer time begins", None, "alarm", L.ROSE),
             L.toggle_line("set:open_on_alert", s["open_on_alert"], "Open Fenn at prayer time",
-                          "Shows this page when the time begins"),
+                          "Shows this page when the time begins", "eye", L.BLUE),
         ]
     reminders = L.card(remind, gap=10)
 
     p = c.place()
     location = L.card([
         L.section("Location", "map-pin"),
-        L.toggle_line("set:auto", s["auto"], "Automatic location", "Approximate, from your connection"),
-        L.line([fenn.column([fenn.text("Current city"), L.caption(place_line(p) if p else "Not set")], gap=0)],
-               fenn.button("nav:location", label="Choose city", icon="map-trifold")),
+        L.toggle_line("set:auto", s["auto"], "Automatic location", "Approximate, from your connection",
+                      "crosshair", L.TEAL),
+        L.setting("Current city", place_line(p) if p else "Not set",
+                  fenn.button("nav:location", label="Choose city", icon="map-trifold"), "map-pin", L.ROSE),
     ], gap=10)
 
     data = L.card([
-        L.section("Your data", "bookmark-simple"),
+        L.section("Your data", "folder-open"),
         L.note("Settings and saved places are kept on this computer, including across updates."),
-        L.line([fenn.column([fenn.text("Data folder"), L.caption("plugin-data\\prayer-enhanced")], gap=0)],
-               fenn.button("data:open", label="Open folder", icon="list")),
+        L.setting("Data folder", "plugin-data" + chr(92) + "prayer-enhanced",
+                  fenn.button("data:open", label="Open folder", icon="folder-open"), "folder-open", L.GOLD),
     ], gap=8)
 
     hdr = L.header("Settings", "Display, calculation, reminders and location", "gear")

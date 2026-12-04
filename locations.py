@@ -31,7 +31,7 @@ def active_card(c):
         "guess": "this PC's time zone until the city's can be looked up",
     }[c.offset_source]
     return L.card([
-        L.line([fenn.icon("map-pin", size=22, color="accent", fill=True),
+        L.line([L.badge("map-pin", L.ROSE, 42),
                 fenn.column([fenn.text(p["name"], size="title", bold=True),
                              L.caption(", ".join(x for x in (p.get("region"), p.get("country")) if x) or "—")], gap=0)],
                L.caption(badge, color, True), gap=10),
@@ -42,7 +42,8 @@ def active_card(c):
 def auto_card(c):
     s = c.store.settings
     rows = [L.section("Automatic location", "crosshair"),
-            L.toggle_line("loc:auto", s["auto"], "Detect automatically", "Uses your IP address; city-level accuracy")]
+            L.toggle_line("loc:auto", s["auto"], "Detect automatically", "Uses your IP address; city-level accuracy",
+                          "navigation-arrow", L.TEAL)]
     if s["auto"]:
         if "ip" in c.inflight:
             rows.append(L.note("Detecting your location…"))
@@ -50,9 +51,8 @@ def auto_card(c):
             rows.append(L.note(c.errors["ip"] + " Your saved or searched city is used meanwhile.", "orange"))
             rows.append(L.line([fenn.button("loc:detect", label="Try again", icon="arrow-clockwise")]))
         elif s["auto_place"]:
-            rows.append(L.line([fenn.column([fenn.text("Detected location"),
-                                             L.caption(place_line(s["auto_place"]))], gap=0)],
-                               fenn.button("loc:detect", label="Refresh", icon="crosshair")))
+            rows.append(L.setting("Detected location", place_line(s["auto_place"]),
+                                  fenn.button("loc:detect", label="Refresh", icon="crosshair"), "map-pin-area", L.TEAL))
     else:
         rows.append(L.note("Automatic detection is off. The city you choose below is used."))
     return L.card(rows)
@@ -97,7 +97,7 @@ def saved_card(c):
         use = (L.caption("Active", "green", True) if is_active
                else fenn.button(f"saved:{i}", label="Use", icon="check"))
         rows.append(L.line([
-            fenn.icon("map-pin", size=16, color="green" if is_active else "dim", fill=is_active),
+            L.badge("map-pin", L.GREEN if is_active else L.GREY, 28),
             fenn.column([fenn.text(p["name"], bold=is_active), L.caption(place_line(p))], gap=0),
         ], [use, fenn.button(f"forget:{i}", icon="x-circle", tooltip="Remove " + p["name"])]))
     return L.card(rows)

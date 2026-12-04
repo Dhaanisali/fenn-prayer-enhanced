@@ -64,20 +64,20 @@ def preview(c, m):
     """Hover card: the next prayer, a big countdown and how far along the wait is."""
     if not m or not m["next"]:
         return fenn.column([
-            L.line([fenn.icon("moon-stars", size=18, color="accent"), fenn.text("Prayer Companion", bold=True)]),
+            L.line([L.badge("moon-stars", None, 26), fenn.text("Prayer Companion", bold=True)], gap=8),
             L.note("Click to choose your city and see today's prayer times."),
         ], gap=6)
     nxt = m["next"]
     day = nxt["dt"].date()
     left = countdown(nxt["dt"], c.now, seconds=False)
     p = c.place()
+    col = L.PRAYER_NAMED.get(nxt["name"], "accent")
     return fenn.column([
-        L.line([fenn.icon(L.PRAYER_ICONS.get(nxt["name"], "clock"), size=14, color="accent"),
-                L.caption("NEXT PRAYER", "accent", True)],
-               L.caption("Tomorrow" if day != c.today else "Today")),
+        L.line([L.prayer_badge(nxt["name"], 22), L.caption("NEXT PRAYER", col, True)],
+               L.caption("Tomorrow" if day != c.today else "Today"), gap=6),
         L.line([fenn.text(c.name(nxt["name"], day), size="big", bold=True)],
-               fenn.text(c.clock(nxt["dt"]), size="title", color="accent", bold=True, mono=True)),
-        fenn.progress(m["progress"], color="accent"),
+               fenn.text(c.clock(nxt["dt"]), size="title", color=col, bold=True, mono=True)),
+        fenn.progress(m["progress"], color=col),
         L.line([L.caption("Starts in " + left, "text")], L.caption(p["name"] if p else "")),
     ], gap=6)
 
@@ -89,17 +89,18 @@ def _row(c, m, prayer):
     is_current = m["current"] == prayer
     passed = dt is not None and dt <= c.now and not is_current
     hl = is_next or is_current
+    col = L.PRAYER_NAMED[prayer]
     if is_current:
         tag = L.caption("Now", "green", True)
     elif is_next:
-        tag = L.caption("in " + countdown(dt, c.now, seconds=False), "accent", True)
+        tag = L.caption("in " + countdown(dt, c.now, seconds=False), col, True)
     else:
-        tag = None
+        tag = fenn.icon("check-circle", size=13, color="dim") if passed else None
     return L.line([
-        fenn.icon(L.PRAYER_ICONS[prayer], size=18, color="accent" if hl else "dim", fill=hl),
+        L.prayer_badge(prayer, 26, dim=passed),
         fenn.text(c.name(prayer), bold=hl, color="dim" if passed else None),
     ], [tag, fenn.text(c.clock(dt), mono=True, bold=hl,
-                       color="accent" if hl else ("dim" if passed else "text"))], gap=10)
+                       color=col if hl else ("dim" if passed else "text"))], gap=10)
 
 
 def popup(c, m):
@@ -107,32 +108,35 @@ def popup(c, m):
     if not m or not m["next"]:
         return fenn.column([
             L.note("Choose your city to see today's prayer times."),
-            L.line([fenn.button("bar:location", label="Choose city", icon="map-trifold", primary=True)]),
+            fenn.button("bar:location", label="Choose city", icon="map-trifold", primary=True, width=0),
         ], gap=10), "Prayer times"
     s = c.store.settings
     nxt = m["next"]
     day = nxt["dt"].date()
     left = countdown(nxt["dt"], c.now, seconds=s["seconds"])
     pct = round(m["progress"] * 100)
+    col = L.PRAYER_NAMED.get(nxt["name"], "accent")
     head = L.card([
         L.line([
-            fenn.ring(m["progress"], label=f"{pct}%", size=52, color="accent"),
+            fenn.ring(m["progress"], label=f"{pct}%", size=54, color=col),
             fenn.column([
-                L.caption("Next prayer", "dim"),
+                L.caption("Next prayer", col, True),
                 fenn.text(c.name(nxt["name"], day), size="title", bold=True),
                 L.caption(c.clock(nxt["dt"]) + (" · tomorrow" if day != c.today else ""), "text"),
             ], gap=0),
-        ], fenn.text(left, size="title", color="accent", bold=True, mono=True), gap=12),
-    ], padding=12)
+        ], fenn.column([L.caption("Starts in"), fenn.text(left, size="title", color=col, bold=True, mono=True)],
+                       gap=0, align="end"), gap=12),
+        fenn.progress(m["progress"], color=col),
+    ], padding=12, gap=10)
     rows = []
     for prayer in PRAYERS:
         rows.append(_row(c, m, prayer))
         if prayer == "Fajr" and s["show_sunrise"] and m["today"].get("Sunrise"):
-            rows.append(L.line([fenn.icon("sun-dim", size=16, color="dim"), L.caption(c.name("Sunrise"))],
-                               L.caption(c.clock(m["today"]["Sunrise"]))))
+            rows.append(L.line([L.badge("sun-dim", L.GOLD, 20), L.caption(c.name("Sunrise"))],
+                               L.caption(c.clock(m["today"]["Sunrise"])), gap=10))
     p = c.place()
-    foot = L.line([fenn.icon("map-pin", size=14, color="dim"), L.caption(place_line(p) if p else "")],
-                  L.caption(c.hijri_text(), "accent"))
+    foot = L.line([fenn.icon("map-pin", size=14, color="pink", fill=True), L.caption(p["name"] if p else "", "text")],
+                  [fenn.icon("calendar-blank", size=14, color="green", fill=True), L.caption(c.hijri_text(), "text")], gap=6)
     blocks = [head]
     if c.alert:
         blocks.insert(0, L.banner("alarm", (f"It's time for {_now_name(c)}", ""), "green",

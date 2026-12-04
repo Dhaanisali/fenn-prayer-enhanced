@@ -32,6 +32,25 @@ CARD_PAD = 12
 CARD_GAP = 8
 ROW_GAP = 8
 
+# Colours. Fenn's named colours work everywhere; hex works on canvases (the badges),
+# where a two-digit alpha suffix gives the soft tint behind each icon.
+ACCENT = "#7C5CFF"      # replaced with Fenn's accent before every draw (configure)
+GOLD, GREEN, BLUE, ROSE = "#E3B341", "#3FB950", "#4EA8FF", "#E06C9F"
+ORANGE, TEAL, VIOLET, GREY = "#F0883E", "#2DBBA6", "#9D7CFF", "#8B95A7"
+
+# Each prayer has its own colour through the day: dawn orange, sunrise gold, midday blue,
+# afternoon teal, sunset pink, night purple. HEX for badges, NAMED for text, rings and bars.
+PRAYER_HEX = {"Fajr": ORANGE, "Sunrise": GOLD, "Dhuhr": BLUE, "Asr": TEAL, "Maghrib": ROSE, "Isha": VIOLET}
+PRAYER_NAMED = {"Fajr": "orange", "Sunrise": "yellow", "Dhuhr": "blue", "Asr": "teal",
+                "Maghrib": "pink", "Isha": "purple"}
+
+SECTION_COLOURS = {
+    "list-checks": VIOLET, "eye": BLUE, "calculator": TEAL, "alarm": ORANGE, "bell-simple-ringing": ORANGE,
+    "map-pin": ROSE, "bookmark-simple": GOLD, "crosshair": TEAL, "map-trifold": BLUE,
+    "clock": BLUE, "calendar-blank": GREEN, "folder-open": GOLD, "gear": VIOLET,
+    "sliders-horizontal": BLUE, "moon-stars": VIOLET, "map-pin-line": ROSE,
+}
+
 PRAYER_ICONS = {
     "Fajr": "sun-horizon",
     "Sunrise": "sun-dim",
@@ -48,6 +67,30 @@ PAGE_ACTIONS = [
     {"id": "nav:location", "icon": "map-pin", "tooltip": "Location"},
     {"id": "nav:home", "icon": "house", "tooltip": "Today"},
 ]
+
+
+def configure(accent):
+    """Use Fenn's accent colour for badges that follow the theme."""
+    global ACCENT
+    if isinstance(accent, str) and len(accent) == 7 and accent.startswith("#"):
+        ACCENT = accent
+
+
+def tint(colour):
+    return ACCENT if colour in (None, "accent") else colour
+
+
+def badge(icon, colour=None, size=30, fill=True):
+    """An icon on a soft tinted circle, drawn on a canvas so the tint can be any colour."""
+    col = tint(colour)
+    r = size / 2
+    return fenn.canvas(size, [fenn.circle(r, r, r, fill=col + "2E"),
+                              fenn.glyph(r, r, icon, size=int(size * 0.54), color=col, fill=True if fill else None)],
+                       width=size)
+
+
+def prayer_badge(prayer, size=30, dim=False):
+    return badge(PRAYER_ICONS.get(prayer, "clock"), GREY if dim else PRAYER_HEX.get(prayer), size)
 
 
 def page(scroll_id, header, blocks):
@@ -67,7 +110,8 @@ def header(title, subtitle=None, icon="moon-stars", trailing=None):
     words = [fenn.text(title, size="title", bold=True)]
     if subtitle:
         words.append(fenn.text(subtitle, size="small", color="dim"))
-    parts = [fenn.icon(icon, size=26, color="accent", fill=True), fenn.column(words, gap=0), fenn.spacer()]
+    parts = [badge(icon, SECTION_COLOURS.get(icon, ACCENT) if icon != "moon-stars" else None, 38),
+             fenn.column(words, gap=0), fenn.spacer()]
     if trailing is not None:
         parts.append(trailing)
     return fenn.row(parts, gap=10, align="center")
@@ -89,10 +133,10 @@ def line(left, right=None, gap=ROW_GAP, align="center"):
     return fenn.row(parts, gap=gap, align=align)
 
 
-def section(title, icon=None, trailing=None):
-    parts = [fenn.icon(icon, size=16, color="accent")] if icon else []
+def section(title, icon=None, trailing=None, colour=None):
+    parts = [badge(icon, colour or SECTION_COLOURS.get(icon), 24)] if icon else []
     parts.append(fenn.text(title, bold=True))
-    return line(parts, trailing, gap=6)
+    return line(parts, trailing, gap=8)
 
 
 def caption(value, color="dim", bold=None):
@@ -104,13 +148,15 @@ def note(value, color="dim"):
     return fenn.text(value, size="small", color=color, wrap=True)
 
 
-def card(children, gap=CARD_GAP, padding=CARD_PAD):
-    return fenn.card([c for c in children if c is not None], padding=padding, gap=gap)
+def card(children, gap=CARD_GAP, padding=CARD_PAD, tooltip=None):
+    return fenn.card([c for c in children if c is not None], padding=padding, gap=gap, tooltip=tooltip)
 
 
 def banner(icon, message, color="orange", action=None):
     """A notice card: icon and title line, wrapping message, optional button."""
-    body = [line([fenn.icon(icon, size=18, color=color), fenn.text(message[0], bold=True)])]
+    hexes = {"orange": ORANGE, "red": "#F85149", "green": GREEN, "teal": TEAL, "yellow": GOLD}
+    body = [line([badge(icon, hexes.get(color, None if color == "accent" else ORANGE), 28),
+                  fenn.text(message[0], bold=True)], gap=10)]
     # Always a text line second: a button row there renders off-centre in Fenn 0.6.3.
     body.append(note(message[1] if len(message) > 1 and message[1] else ""))
     if action is not None:
@@ -127,9 +173,16 @@ def labelled(label, control, hint=None):
     return fenn.column(kids, gap=4)
 
 
-def toggle_line(control_id, value, label, hint=None):
-    """A switch with its label on the left."""
+def toggle_line(control_id, value, label, hint=None, icon=None, colour=None):
+    """A switch with its label (and a small coloured icon) on the left."""
+    return setting(label, hint, fenn.toggle(control_id, value), icon, colour)
+
+
+def setting(label, hint, control, icon=None, colour=None):
+    """A settings row: a coloured icon, the words, and the control on the right."""
     words = [fenn.text(label)]
     if hint:
         words.append(caption(hint))
-    return line([fenn.column(words, gap=0)], fenn.toggle(control_id, value))
+    left = [badge(icon, colour, 26)] if icon else []
+    left.append(fenn.column(words, gap=0))
+    return line(left, control, gap=10)

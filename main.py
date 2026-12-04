@@ -43,6 +43,21 @@ ALERT_WINDOW = 20 * 60     # "it's time for ..." stays on the dashboard
 VIEWS = ("home", "location", "settings")
 
 
+PLUGIN_FILES = ("main.py", "layout.py", "dashboard.py", "settings.py", "locations.py", "taskbar.py",
+                "times.py", "api.py", "storage.py", "fenn.py", "plugin.toml")
+
+
+def files_stamp():
+    """The newest modification time of the plugin's own files."""
+    stamp = 0.0
+    for name in PLUGIN_FILES:
+        try:
+            stamp = max(stamp, os.path.getmtime(os.path.join(_HERE, name)))
+        except OSError:
+            pass
+    return stamp
+
+
 def device_offset():
     """This PC's current UTC offset in seconds."""
     lt = time.localtime()
@@ -64,6 +79,8 @@ def zone_offset(tz_name, utc_now):
 class Controller:
     def __init__(self, app):
         self.app = app
+        self._stamp = files_stamp()
+        self._stamp_checked = time.monotonic()
         self.store = Store(app)
         self.view = "home"
         self.sub = None                  # "method" | "adjust" inside settings
@@ -330,6 +347,7 @@ class Controller:
         return dashboard.view(self, m)
 
     def draw(self):
+        layout.configure(getattr(self.app, "accent", None))
         try:
             if self.notice and time.monotonic() > self.notice_until:
                 self.notice = None
@@ -355,8 +373,21 @@ class Controller:
             traceback.print_exc()
             self.app.log(f"draw failed: {type(exc).__name__}: {exc}", "error")
 
+    def files_changed(self):
+        """True when the plugin's files were replaced (an update was copied in)."""
+        now = time.monotonic()
+        if now - self._stamp_checked < 3:
+            return False
+        self._stamp_checked = now
+        return files_stamp() > self._stamp
+
     def tick(self):
         """Once a second: keep the clock, date, alerts and countdown current."""
+        if self.files_changed():
+            # Fenn starts a plugin again about 2 s after it exits, now with the new files.
+            self.app.log("Prayer Companion: files updated, restarting to load them")
+            self.app.stop()
+            return
         old_day = self.today
         self.refresh_clock()
         minute = (self.today, self.now.hour, self.now.minute)

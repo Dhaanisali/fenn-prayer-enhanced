@@ -42,7 +42,9 @@ ICONS = {"moon-stars", "house", "chart-bar", "map-pin", "gear", "fire", "trophy"
          "crosshair", "alarm", "clock", "calendar-blank", "calendar-check", "sun-horizon", "sun", "moon",
          "cloud-sun", "sun-dim", "arrow-clockwise", "warning", "calculator", "sliders-horizontal", "x",
          "plus", "minus", "map-pin-line", "list-checks", "bookmark-simple", "arrow-left", "eye",
-         "chart-line", "x-circle", "map-trifold", "list", "chart-pie", "square", "info"}
+         "chart-line", "x-circle", "map-trifold", "list", "chart-pie", "square", "info",
+         # 3.3.0: the coloured badges and settings icons (checked in Fenn 0.7.0)
+         "timer", "clock-countdown", "bell-simple-ringing", "folder-open", "navigation-arrow", "map-pin-area"}
 # Fields each node type may carry (from the official helper for this Fenn version).
 FIELDS = {
     "column": {"children", "gap", "align", "justify", "scroll", "id"},
@@ -68,6 +70,8 @@ FIELDS = {
 SHAPES = {"rect", "circle", "line", "polygon", "arc", "text", "icon"}
 CONTROLS = {"button", "toggle", "slider", "input", "chips"}
 FENN_EXE = r"C:\Program Files\WindowsApps\Gegucha.FennFloatingNotchTaskbar_0.6.3.0_x64__0qns2sjqxz5gp\fenn.exe"
+# The icon check also runs against the newest installed Fenn (0.7.0 here).
+FENN_EXE_NEW = r"C:\Program Files\WindowsApps\Gegucha.FennFloatingNotchTaskbar_0.7.0.0_x64__0qns2sjqxz5gp\fenn.exe"
 
 
 def colour_ok(v):
@@ -308,9 +312,10 @@ class ManifestAndModules(unittest.TestCase):
                 self.assertIn(ours[:4000], f.read(), "fenn.py differs from the helper embedded in Fenn 0.6.3")
 
     def test_icons_exist_in_fenn(self):
-        if not os.path.exists(FENN_EXE):
-            self.skipTest("Fenn 0.6.3 not installed here")
-        with open(FENN_EXE, "rb") as f:
+        exe = next((e for e in (FENN_EXE_NEW, FENN_EXE) if os.path.exists(e)), None)
+        if not exe:
+            self.skipTest("Fenn not installed here")
+        with open(exe, "rb") as f:
             data = f.read()
         for name in ICONS:
             self.assertRegex(data, rb"(?<![a-z0-9-])" + re.escape(name.encode()) + rb"(?![a-z0-9-])", name)
