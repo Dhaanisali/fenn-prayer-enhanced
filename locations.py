@@ -41,9 +41,11 @@ def active_card(c):
 
 def auto_card(c):
     s = c.store.settings
+    # A note comes second: Fenn gives a card's second child extra height when it is a
+    # control row, which pushed the switch row's words above its icon (seen on screen).
     rows = [L.section("Automatic location", "crosshair"),
-            L.toggle_line("loc:auto", s["auto"], "Detect automatically", "Uses your IP address; city-level accuracy",
-                          "navigation-arrow", L.TEAL)]
+            L.note("Uses your IP address, so it finds your city, not your street."),
+            L.toggle_line("loc:auto", s["auto"], "Detect automatically", None, "navigation-arrow", L.TEAL)]
     if s["auto"]:
         if "ip" in c.inflight:
             rows.append(L.note("Detecting your location…"))

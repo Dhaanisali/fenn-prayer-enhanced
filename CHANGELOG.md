@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Location page: the *Detect automatically* switch row lines up with its icon
+  again. The note about IP-based accuracy now sits above it.
+
 ## 3.3.0 — 2026-12-04
 
 ### Added

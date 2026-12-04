@@ -15,8 +15,8 @@ which prayers you've prayed.
 
 ## Screenshots
 
-All screenshots are of the plugin running in Fenn 0.6.3, using a demo setup with
-Makkah and the Umm al-Qura method.
+Screenshots are of version 3.3.0 running in Fenn 0.7.0, using a demo setup with
+Makkah and the Umm al-Qura method (the notch tile is from 3.2).
 
 <table>
   <tr>
@@ -83,13 +83,13 @@ New in 3.2. The next prayer is always one glance away on Fenn's glass taskbar,
 next to your other plugin items and the clock.
 
 <p align="center">
-  <img src="docs/screenshots/taskbar-bar.png" alt="Prayer Companion on Fenn's taskbar: a ring round the Fajr icon, 8h 43m, and Fajr 5:22 AM underneath" width="480">
+  <img src="docs/screenshots/taskbar-bar.png" alt="Prayer Companion on Fenn's taskbar: a ring round the Fajr icon, 13m, and Fajr 5:23 AM underneath" width="140">
 </p>
 
 <table>
   <tr>
-    <td width="50%" align="center"><img src="docs/screenshots/taskbar-preview.png" alt="Hover preview: next prayer Fajr at 5:22 AM tomorrow, a progress bar, starts in 8h 43m, Makkah"></td>
-    <td width="50%" align="center"><img src="docs/screenshots/taskbar-popup.png" alt="Click popup: a 15% countdown ring with 8h 43m 35s to Fajr, today's prayers with Isha marked Now, the city, the Hijri date and Open full page" width="300"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/taskbar-preview.png" alt="Hover preview: next prayer Fajr at 5:23 AM today in orange, a progress bar, starts in 13m, Makkah"></td>
+    <td width="50%" align="center"><img src="docs/screenshots/taskbar-popup.png" alt="Click popup: a 98% countdown ring and bar with 13m 44s to Fajr, today's prayers with coloured icons, the city, the Hijri date and Open full page" width="300"></td>
   </tr>
   <tr>
     <td align="center"><b>Hover</b>: the next prayer at a glance</td>
