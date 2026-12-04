@@ -15,7 +15,7 @@ which prayers you've prayed.
 
 ## Screenshots
 
-Screenshots are of version 3.3.1 running in Fenn 0.7.0, using a demo setup with
+Screenshots are of the plugin running in Fenn 0.7.0, using a demo setup with
 Makkah and the Umm al-Qura method (the notch tile is from 3.2).
 
 <table>
@@ -28,12 +28,12 @@ Makkah and the Umm al-Qura method (the notch tile is from 3.2).
     <td align="center"><b>Saved places</b>: switch cities in one click</td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings: clock format, prayer names, countdown and sunrise options"></td>
-    <td width="50%"><img src="docs/screenshots/calculation.png" alt="Prayer calculation settings: Asr time, method, adjustments"></td>
+    <td width="50%"><img src="docs/screenshots/settings.png" alt="Settings: Clock and Prayer names dropdowns, then switches for countdown seconds, sunrise, taskbar and notch"></td>
+    <td width="50%"><img src="docs/screenshots/calculation.png" alt="Prayer calculation (Asr time dropdown, method, adjustments) and Reminders (Remind me before dropdown and switches)"></td>
   </tr>
   <tr>
     <td align="center"><b>Settings</b>: display options</td>
-    <td align="center"><b>Calculation</b>: Asr time, method, time adjustments</td>
+    <td align="center"><b>Calculation and reminders</b>: Asr time, method, adjustments, reminders</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/methods.png" alt="Calculation method picker with 19 methods"></td>
@@ -68,7 +68,8 @@ Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
   Hijri day offset, reminders (5/10/15/30 min before, at prayer time, optionally
   opening Fenn), notch options (the next prayer in the top pill, and a pulse at
   prayer time), and a button to open your data folder. Every row has a coloured
-  icon.
+  icon. Clock, Prayer names, Asr time and Remind me before are dropdowns: the
+  current choice sits on a button, and clicking it lists the choices underneath.
 - **Tile**: works at the small, wide and large tile sizes. The badge ring fills
   toward the next prayer and pulses for reminders.
 - **Taskbar** (new in 3.2): the countdown on Fenn's glass taskbar, a preview on

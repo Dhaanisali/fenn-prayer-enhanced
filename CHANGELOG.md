@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Dropdowns instead of chips** in Settings for *Clock*, *Prayer names*,
+  *Asr time* and *Remind me before*: each is a row with an icon and the
+  current choice on a button; clicking it opens the choices underneath, and
+  picking one closes it. Only one is open at a time.
+
+### Fixed
+- Rows that sat out of line: Fajr in *Today's prayers*, the *Prayer reminders*
+  and *Automatic location* rows in Settings, and the *Automatic location* switch
+  on the Location page (now on the section's header). Fenn gives a row extra
+  height when it is a card's second child, so every card now groups such rows
+  in a column, and a test checks every screen for it.
+
 ## 3.3.1 — 2026-12-04
 
 ### Fixed

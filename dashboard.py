@@ -128,7 +128,7 @@ def prayer_row(c, m, prayer):
 def schedule_card(c, m):
     from times import METHODS
     method = METHODS[c.store.settings["method"]][0]
-    rows = [L.section("Today's prayers", "list-checks", L.caption(method))]
+    rows = []
     for prayer in PRAYERS:
         rows.append(prayer_row(c, m, prayer))
         if prayer == "Fajr" and m and c.store.settings["show_sunrise"] and m["today"].get("Sunrise"):
@@ -136,7 +136,10 @@ def schedule_card(c, m):
                                 L.caption(c.name("Sunrise")), L.caption("· Fajr time ends", "dim")],
                                fenn.text(c.clock(m["today"]["Sunrise"]), size="small", color="dim", mono=True),
                                gap=8))
-    return L.card(rows, gap=10)
+    # The rows go in one column under the header: a row placed straight in as a card's
+    # second child gets extra height in Fenn, which threw Fajr's words out of line.
+    return L.card([L.section("Today's prayers", "list-checks", L.caption(method)),
+                   fenn.column(rows, gap=8)], gap=12)
 
 
 def setup_card(c):

@@ -44,7 +44,8 @@ ICONS = {"moon-stars", "house", "chart-bar", "map-pin", "gear", "fire", "trophy"
          "plus", "minus", "map-pin-line", "list-checks", "bookmark-simple", "arrow-left", "eye",
          "chart-line", "x-circle", "map-trifold", "list", "chart-pie", "square", "info",
          # 3.3.0: the coloured badges and settings icons (checked in Fenn 0.7.0)
-         "timer", "clock-countdown", "bell-simple-ringing", "folder-open", "navigation-arrow", "map-pin-area"}
+         "timer", "clock-countdown", "bell-simple-ringing", "folder-open", "navigation-arrow", "map-pin-area",
+         "caret-up-down", "translate", "hourglass-medium"}
 # Fields each node type may carry (from the official helper for this Fenn version).
 FIELDS = {
     "column": {"children", "gap", "align", "justify", "scroll", "id"},
@@ -150,8 +151,9 @@ class Checker:
             # Seen on screen in Fenn 0.6.3: a row holding a button as a card's second
             # child gets extra height and its button drops below centre.
             second = node["children"][1]
-            c.assertFalse(second["type"] == "row" and any(k["type"] == "button" for k in second["children"]),
-                          f"{w}: button row as a card's second child")
+            # Later seen with switches and plain rows too: any row there gets extra height
+            # and its words drift above its icon (layout.card groups such rows).
+            c.assertFalse(second["type"] == "row", f"{w}: row as a card's second child")
         if t == "column" and node.get("scroll") and parent is not None:
             c.fail(f"{w}: nested scroll container")
         for child in node.get("children", []):
@@ -476,6 +478,41 @@ class BehaviourTests(unittest.TestCase):
             self.assertIn("Up next · in 47m", words)
             self.assertIn("Passed", words)
             self.assertIn("Upcoming", words)
+        finally:
+            env.close()
+
+    def test_dropdowns_open_pick_and_save(self):
+        env = Env(settings=MANUAL)
+        try:
+            env.event("nav:settings")
+            self.assertNotIn("pick:clock:1", ids(env.page()["view"]))
+            env.event("dd:clock")                       # opens the list
+            page = env.page()
+            ScreenTests.check(self, page["view"], "settings/dropdown-open")
+            self.assertIn("pick:clock:1", ids(page["view"]))
+            env.event("dd:names")                       # opening another closes the first
+            self.assertNotIn("pick:clock:1", ids(env.page()["view"]))
+            self.assertIn("pick:names:1", ids(env.page()["view"]))
+            env.event("pick:names:1")
+            self.assertEqual(env.c.store.settings["names"], "ar")
+            self.assertNotIn("pick:names:0", ids(env.page()["view"]))   # closed after a pick
+            env.event("dd:clock")
+            env.event("pick:clock:1")
+            self.assertTrue(env.c.store.settings["clock24"])
+            with open(os.path.join(env.dir, "settings.json"), encoding="utf-8") as f:
+                saved = json.load(f)
+            self.assertTrue(saved["clock24"])
+            self.assertEqual(saved["names"], "ar")
+            env.event("dd:school")
+            env.event("pick:school:1")
+            self.assertEqual(env.c.store.settings["school"], 1)
+            env.event("dd:remind")
+            env.event("pick:remind:4")
+            self.assertEqual(env.c.store.settings["remind"], 30)
+            env.event("dd:clock")
+            env.event("nav:home")                       # leaving the page closes it
+            env.event("nav:settings")
+            self.assertNotIn("pick:clock:0", ids(env.page()["view"]))
         finally:
             env.close()
 

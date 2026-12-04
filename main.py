@@ -84,6 +84,7 @@ class Controller:
         self.store = Store(app)
         self.view = "home"
         self.sub = None                  # "method" | "adjust" inside settings
+        self.dropdown = None             # the open dropdown in settings: "clock" | "names"
         self.page_width = 560
         self.sent = {}                   # surface -> last JSON sent (skip repeats)
         self.inflight = set()
@@ -412,6 +413,7 @@ class Controller:
         if view in VIEWS:
             self.view = view
             self.sub = None
+            self.dropdown = None
 
     def set_place(self, place):
         place = clean_place(place)
@@ -483,6 +485,20 @@ class Controller:
             self.errors.pop("ip", None)
             self.run_bg("ip", api.place_from_ip, force=True)
         # Settings
+        elif eid.startswith("dd:"):
+            self.dropdown = None if self.dropdown == eid[3:] else eid[3:]
+        elif eid.startswith("pick:"):
+            _, key, idx = (eid.split(":") + ["", ""])[:3]
+            if key == "clock" and idx in ("0", "1"):
+                s["clock24"] = idx == "1"
+            elif key == "names" and idx in ("0", "1"):
+                s["names"] = "ar" if idx == "1" else "en"
+            elif key == "school" and idx in ("0", "1"):
+                s["school"] = int(idx)
+                changed_calc = True
+            elif key == "remind" and idx.isdigit() and int(idx) < len(REMIND_OPTIONS):
+                s["remind"] = REMIND_OPTIONS[int(idx)]
+            self.dropdown = None
         elif eid == "set:clock":
             s["clock24"] = _index(value) == 1
         elif eid == "set:names":
@@ -541,7 +557,7 @@ class Controller:
         else:
             return  # unknown id: nothing to redraw
 
-        if eid.startswith(("set:", "method:", "adj:", "loc:auto")):
+        if eid.startswith(("set:", "pick:", "method:", "adj:", "loc:auto")):
             self.store.save_settings()
         if changed_calc:
             self._memo.clear()

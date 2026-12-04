@@ -12,6 +12,22 @@ def _signed(n, unit="min"):
     return f"{n:+d} {unit}" if n else f"0 {unit}"
 
 
+def dropdown(c, key, label, icon, colour, options, selected, hint=None):
+    """A dropdown built from Fenn's parts: the current choice on a button with a caret,
+    and, while it is open, the choices as a list underneath (Fenn has no select control)."""
+    is_open = c.dropdown == key
+    btn = fenn.button(f"dd:{key}", label=options[selected], icon="caret-up-down",
+                      primary=True if is_open else None, tooltip=("Close " if is_open else "Choose ") + label.lower())
+    row = L.setting(label, hint, btn, icon, colour)
+    if not is_open:
+        return row
+    # Every option has an icon (a tick on the chosen one) so their words line up.
+    items = [fenn.item(f"pick:{key}:{i}", opt, icon="check-circle" if i == selected else icon,
+                       selected=True if i == selected else None)
+             for i, opt in enumerate(options)]
+    return fenn.column([row, fenn.list_view(items)], gap=6)
+
+
 def method_page(c):
     s = c.store.settings
     items = []
@@ -71,8 +87,13 @@ def view(c):
 
     display = L.card([
         L.section("Display", "eye"),
-        L.labelled("Clock", fenn.chips("set:clock", ["12-hour", "24-hour"], selected=1 if s["clock24"] else 0)),
-        L.labelled("Prayer names", fenn.chips("set:names", ["English", "العربية"], selected=1 if s["names"] == "ar" else 0)),
+        # One column, so the card's second child is never a button row (rule 6 in layout.py).
+        fenn.column([
+            dropdown(c, "clock", "Clock", "clock", L.BLUE, ["12-hour", "24-hour"], 1 if s["clock24"] else 0,
+                     "How prayer times are written"),
+            dropdown(c, "names", "Prayer names", "translate", L.GREEN, ["English", "العربية"],
+                     1 if s["names"] == "ar" else 0, "English or Arabic"),
+        ], gap=10),
         L.toggle_line("set:seconds", s["seconds"], "Live seconds in countdown", None, "timer", L.BLUE),
         L.toggle_line("set:show_sunrise", s["show_sunrise"], "Show sunrise time", "When the Fajr time ends",
                       "sun-dim", L.GOLD),
@@ -87,36 +108,42 @@ def view(c):
 
     calc = L.card([
         L.section("Prayer calculation", "calculator"),
-        L.labelled("Asr time", fenn.chips("set:school", ["Standard", "Hanafi"], selected=s["school"]),
-                   "Hanafi starts Asr later (shadow twice an object's length)."),
-        L.setting("Method", METHODS[s["method"]][0], fenn.button("set:method", label="Change", icon="list"),
-                  "calculator", L.TEAL),
-        L.setting("Time adjustments", f"{adjusted} adjusted" if adjusted else "All as calculated",
-                  fenn.button("set:adjust", label="Adjust", icon="sliders-horizontal"), "sliders-horizontal", L.BLUE),
+        fenn.column([
+            dropdown(c, "school", "Asr time", "cloud-sun", L.TEAL, ["Standard", "Hanafi"], s["school"],
+                     "Hanafi starts Asr later"),
+            L.setting("Method", METHODS[s["method"]][0], fenn.button("set:method", label="Change", icon="list"),
+                      "calculator", L.VIOLET),
+            L.setting("Time adjustments", f"{adjusted} adjusted" if adjusted else "All as calculated",
+                      fenn.button("set:adjust", label="Adjust", icon="sliders-horizontal"), "sliders-horizontal",
+                      L.BLUE),
+        ], gap=10),
     ], gap=10)
 
     remind = [
-        L.section("Reminders", "alarm"),
         L.toggle_line("set:alerts", s["alerts"], "Prayer reminders", "Shown on Fenn's notch", "bell-simple-ringing", L.ORANGE),
     ]
     if s["alerts"]:
         labels = ["Off"] + [f"{m} min" for m in REMIND_OPTIONS[1:]]
         remind += [
-            L.labelled("Remind me before", fenn.chips("set:remind", labels,
-                                                      selected=REMIND_OPTIONS.index(s["remind"]))),
+            dropdown(c, "remind", "Remind me before", "hourglass-medium", L.GOLD, labels,
+                     REMIND_OPTIONS.index(s["remind"]), "Before each prayer begins"),
             L.toggle_line("set:at_time", s["at_time"], "Alert when a prayer time begins", None, "alarm", L.ROSE),
             L.toggle_line("set:open_on_alert", s["open_on_alert"], "Open Fenn at prayer time",
                           "Shows this page when the time begins", "eye", L.BLUE),
         ]
-    reminders = L.card(remind, gap=10)
+    # The rows go in one column under the header: a control row placed straight in as a
+    # card's second child gets extra height in Fenn and its words drift above its icon.
+    reminders = L.card([L.section("Reminders", "alarm"), fenn.column(remind, gap=10)], gap=10)
 
     p = c.place()
     location = L.card([
         L.section("Location", "map-pin"),
-        L.toggle_line("set:auto", s["auto"], "Automatic location", "Approximate, from your connection",
-                      "crosshair", L.TEAL),
-        L.setting("Current city", place_line(p) if p else "Not set",
-                  fenn.button("nav:location", label="Choose city", icon="map-trifold"), "map-pin", L.ROSE),
+        fenn.column([
+            L.toggle_line("set:auto", s["auto"], "Automatic location", "Approximate, from your connection",
+                          "crosshair", L.TEAL),
+            L.setting("Current city", place_line(p) if p else "Not set",
+                      fenn.button("nav:location", label="Choose city", icon="map-trifold"), "map-pin", L.ROSE),
+        ], gap=10),
     ], gap=10)
 
     data = L.card([

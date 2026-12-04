@@ -149,7 +149,15 @@ def note(value, color="dim"):
 
 
 def card(children, gap=CARD_GAP, padding=CARD_PAD, tooltip=None):
-    return fenn.card([c for c in children if c is not None], padding=padding, gap=gap, tooltip=tooltip)
+    """A card. Seen on screen in Fenn: a row placed straight in as a card's second
+    child gets extra height, so its words drift above its icon. When the second
+    child would be a row, everything after the first child goes in one column."""
+    kids = [c for c in children if c is not None]
+    if len(kids) > 2 and kids[1].get("type") == "row":
+        kids = [kids[0], fenn.column(kids[1:], gap=gap)]
+    elif len(kids) == 2 and kids[1].get("type") == "row":
+        kids = [kids[0], fenn.column([kids[1]], gap=gap)]
+    return fenn.card(kids, padding=padding, gap=gap, tooltip=tooltip)
 
 
 def banner(icon, message, color="orange", action=None):
