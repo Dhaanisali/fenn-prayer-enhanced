@@ -15,7 +15,7 @@ which prayers you've prayed.
 
 ## Screenshots
 
-Screenshots are of version 3.3.0 running in Fenn 0.7.0, using a demo setup with
+Screenshots are of version 3.3.1 running in Fenn 0.7.0, using a demo setup with
 Makkah and the Umm al-Qura method (the notch tile is from 3.2).
 
 <table>
@@ -138,7 +138,7 @@ next to your other plugin items and the clock.
 
 ## Install
 
-1. Download `prayer-companion-3.3.0.zip` from the
+1. Download `prayer-companion-3.3.1.zip` from the
    [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
