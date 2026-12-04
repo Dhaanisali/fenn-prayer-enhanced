@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.3 — 2026-12-04
+
+### Fixed
+- Settings › Prayer calculation: the *Asr time* button sat below its label,
+  with extra space before *Method*. A short line now opens the card. Fenn
+  misplaces a button row when a card is just a heading plus one column and
+  that row comes first, and a test now checks every screen for it.
+
 ## 3.3.2 — 2026-12-04
 
 ### Changed

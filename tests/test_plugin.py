@@ -154,6 +154,16 @@ class Checker:
             # Later seen with switches and plain rows too: any row there gets extra height
             # and its words drift above its icon (layout.card groups such rows).
             c.assertFalse(second["type"] == "row", f"{w}: row as a card's second child")
+            # Seen on screen in 3.3.2 (Settings > Prayer calculation): when the card is just a
+            # heading plus one column, a button row first in that column still drops below
+            # centre. (Display, whose column is followed by more rows, renders fine, and so
+            # does Settings > Location, whose first row is a switch.)
+            if len(node["children"]) == 2:
+                first = second
+                while first.get("type") == "column" and first.get("children"):
+                    first = first["children"][0]
+                c.assertFalse(first.get("type") == "row" and any(k["type"] == "button" for k in first["children"]),
+                              f"{w}: heading + one column whose first row holds a button")
         if t == "column" and node.get("scroll") and parent is not None:
             c.fail(f"{w}: nested scroll container")
         for child in node.get("children", []):

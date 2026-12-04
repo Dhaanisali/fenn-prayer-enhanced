@@ -108,6 +108,9 @@ def view(c):
 
     calc = L.card([
         L.section("Prayer calculation", "calculator"),
+        # Text first: seen on screen, a button row as the first row under a card's
+        # heading drops below centre, even inside a column.
+        L.note("How prayer times are worked out for your city."),
         fenn.column([
             dropdown(c, "school", "Asr time", "cloud-sun", L.TEAL, ["Standard", "Hanafi"], s["school"],
                      "Hanafi starts Asr later"),

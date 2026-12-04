@@ -139,7 +139,7 @@ next to your other plugin items and the clock.
 
 ## Install
 
-1. Download `prayer-companion-3.3.2.zip` from the
+1. Download `prayer-companion-3.3.3.zip` from the
    [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
