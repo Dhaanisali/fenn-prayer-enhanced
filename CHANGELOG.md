@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.0 — 2026-12-04
 
 ### Added
 - **Notch toggles** in *Settings › Display*: *Next prayer on the notch* shows or

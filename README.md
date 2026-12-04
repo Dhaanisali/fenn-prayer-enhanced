@@ -1,11 +1,11 @@
 # Prayer Companion for Fenn
 
 [![Latest release](https://img.shields.io/github/v/release/DhanishAli/fenn-prayer-companion)](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest)
-![Fenn 0.6.3](https://img.shields.io/badge/Fenn-0.6.3-7C5CFF)
+![Fenn 0.6.3 · 0.7.0](https://img.shields.io/badge/Fenn-0.6.3%20%C2%B7%200.7.0-7C5CFF)
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A native prayer plugin for **Fenn 0.6.3**. It shows prayer times worked out on your
+A native prayer plugin for **Fenn** (0.6.3 and 0.7.0). It shows prayer times worked out on your
 computer, a live countdown to the next prayer and the day's schedule, and gives
 reminders on the notch. It also lives on **Fenn's taskbar**: the countdown on
 the bar, a preview on hover and the day's schedule on click. It does not track
@@ -49,22 +49,33 @@ Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
 
 ## Features
 
-- **Today**: a greeting, the Gregorian and Hijri dates, your city with how accurate
-  it is, the next prayer with a live countdown and progress ring, and all five
-  prayers with their times and live state (Now · until…, Up next · in…, Passed,
-  Upcoming), plus sunrise.
+- **Colour and icons** (new in 3.3): each prayer has its own colour through the
+  day (Fajr orange, Sunrise gold, Dhuhr blue, Asr teal, Maghrib pink, Isha
+  purple), used for its icon, the countdown ring and the progress bar. Headers,
+  sections and settings have tinted icon badges, and the rest follows Fenn's
+  theme and accent colour.
+- **Today**: a greeting; your city (with how accurate it is) and the Hijri and
+  Gregorian dates as two small cards; the next prayer with a live countdown,
+  progress ring and bar in that prayer's colour; and all five prayers with their
+  times and live state (Now · until…, Up next · in…, Passed, Upcoming), plus
+  sunrise. The current or next prayer sits on its own highlighted card, and
+  passed prayers turn grey with a tick.
 - **Location**: approximate automatic detection (you can turn it off), city search,
   up to 8 saved places, and switching between them. Manual search never depends on
   automatic detection.
 - **Settings**: 12/24-hour clock, English/Arabic prayer names, live seconds, sunrise
   row, 19 calculation methods, Standard/Hanafi Asr, per-prayer adjustments (±30 min),
   Hijri day offset, reminders (5/10/15/30 min before, at prayer time, optionally
-  opening Fenn), and a button to open your data folder.
+  opening Fenn), notch options (the next prayer in the top pill, and a pulse at
+  prayer time), and a button to open your data folder. Every row has a coloured
+  icon.
 - **Tile**: works at the small, wide and large tile sizes. The badge ring fills
   toward the next prayer and pulses for reminders.
 - **Taskbar** (new in 3.2): the countdown on Fenn's glass taskbar, a preview on
   hover, today's schedule on click, and a right-click menu. See
   [On Fenn's taskbar](#on-fenns-taskbar).
+- **Updates itself** (new in 3.3): copy new files over the installed ones and the
+  plugin restarts within a few seconds, with no Fenn restart.
 
 ## On Fenn's taskbar
 
@@ -91,8 +102,8 @@ next to your other plugin items and the clock.
 | Where | What you see |
 |---|---|
 | **On the bar** | The next prayer's icon inside a ring that fills as its time nears, the countdown (`8h 43m`, `47m`, `<1m`), and under it the prayer and its time (`Fajr 5:22 AM`). |
-| **Hover** | A preview card: *Next prayer* with *Today* or *Tomorrow*, the prayer's name, its time, a progress bar, *Starts in…* and your city. |
-| **Click** | A popup: a ring with how far through the wait you are, the next prayer and a live countdown to the second; then today's five prayers with sunrise, where the prayer whose time is running is marked *Now* and the next one *in…*; then your city, the Hijri date and **Open full page**. |
+| **Hover** | A preview card: *Next prayer* with *Today* or *Tomorrow*, the prayer's name, its time, a progress bar in the prayer's colour, *Starts in…* and your city. |
+| **Click** | A popup: a ring and a bar showing how far through the wait you are, the next prayer and a live countdown to the second, in that prayer's colour; then today's five prayers with their coloured icons and sunrise, where the prayer whose time is running is marked *Now*, the next one *in…*, and passed ones get a tick; then your city, the Hijri date and **Open full page**. |
 | **Right-click** | **Open Prayer Companion** · **Choose city** · **Settings** · **Hide from taskbar**. The first three open the notch on that page. |
 
 ### States
@@ -127,7 +138,7 @@ next to your other plugin items and the clock.
 
 ## Install
 
-1. Download `prayer-companion-3.2.1.zip` from the
+1. Download `prayer-companion-3.3.0.zip` from the
    [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
@@ -144,6 +155,10 @@ next to your other plugin items and the clock.
    reads, changes or deletes that file, so delete it yourself if you don't want it.
 4. Restart Fenn once, so the page opens at its full height and the taskbar item
    appears.
+
+**Updating from 3.3.0 on:** copy the new files over the installed ones. The plugin
+notices within a few seconds and restarts itself. (Coming from 3.2.x, restart Fenn
+once, because the older version can't restart itself.)
 
 ## Dependencies
 
@@ -171,7 +186,7 @@ it is tried again.
 
 The plugin makes only the requests below, all over HTTPS, with no account, API
 key, tracking or analytics. Each identifies itself as
-`Fenn-Prayer-Companion/3.2`. Nothing else leaves your computer: your settings
+`Fenn-Prayer-Companion/3.3`. Nothing else leaves your computer: your settings
 and saved places stay in Fenn's plugin data folder.
 
 | When | Sent to | What is sent |
@@ -192,7 +207,7 @@ calculated on your computer, so they never need the internet.
 | `plugin.toml` | Manifest (only keys Fenn 0.6.3 accepts), with the `[taskbar]` preview/popup widths |
 | `main.py` | Entry point, state, navigation, events, timers, alerts, taskbar messages |
 | `fenn.py` | Official Fenn 0.6.3 plugin helper |
-| `layout.py` | The shared page layout and row/section/card helpers |
+| `layout.py` | The shared page layout, row/section/card helpers, the colour badges and prayer colours |
 | `dashboard.py` | Today page and the tile |
 | `taskbar.py` | Taskbar item, hover preview and click popup |
 | `settings.py` | Settings page and its method/fine-tune sub-pages |
