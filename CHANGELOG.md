@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.2 — 2026-12-04
 
 ### Changed
 - **Dropdowns instead of chips** in Settings for *Clock*, *Prayer names*,
