@@ -1,19 +1,63 @@
-# Prayer Companion for Fenn
+<p align="center">
+  <img src="docs/banner.png" alt="Prayer Companion for Fenn: Every prayer. Right on your notch.">
+</p>
 
-[![Latest release](https://img.shields.io/github/v/release/DhanishAli/fenn-prayer-companion)](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest)
-![Fenn 0.6.3 · 0.7.0](https://img.shields.io/badge/Fenn-0.6.3%20%C2%B7%200.7.0-7C5CFF)
-![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <a href="https://fenn.click/plugins/prayer-enhanced"><b>Get it in Fenn</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/DhanishAli/fenn-prayer-enhanced/releases/latest"><b>Download</b></a>
+  &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">What's new</a>
+</p>
 
-A native prayer plugin for **Fenn** (0.6.3 and 0.7.0). It shows prayer times worked out on your
-computer, a live countdown to the next prayer and the day's schedule, and gives
-reminders on the notch. It also lives on **Fenn's taskbar**: the countdown on
-the bar, a preview on hover and the day's schedule on click. It does not track
-which prayers you've prayed.
+## Why you'll like it
 
-![Prayer Companion in Fenn: the Today page and the day's schedule](docs/screenshots/hero.png)
+- **Always on time.** A live countdown to the next prayer on the notch and on Fenn's taskbar.
+- **Works offline.** Prayer times are calculated on your PC, with 19 methods and Standard or Hanafi Asr.
+- **Your city, your way.** Automatic location, or search and save up to 8 cities.
+- **Gentle reminders.** Before a prayer, when it begins, or both.
+- **Colourful and tidy.** Each prayer has its own colour, in English or Arabic, 12 or 24-hour.
 
-## Screenshots
+## A quick look
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/screenshots/schedule.png" alt="Today's prayers, each in its own colour, with the next one highlighted"></td>
+    <td width="33%"><img src="docs/screenshots/settings.png" alt="Settings: Clock and Prayer names dropdowns, and switches for the countdown, sunrise, taskbar and notch"></td>
+    <td width="33%" align="center"><img src="docs/screenshots/taskbar-popup.png" alt="Taskbar popup: a countdown ring to Fajr and today's prayers"></td>
+  </tr>
+  <tr>
+    <td align="center">Today's prayers</td>
+    <td align="center">Settings</td>
+    <td align="center">On the taskbar</td>
+  </tr>
+</table>
+
+## Install
+
+**Easiest:** open [Prayer Companion on fenn.click](https://fenn.click/plugins/prayer-enhanced) and click **Install in Fenn**.
+
+**By hand:** download the ZIP from the [latest release](https://github.com/DhanishAli/fenn-prayer-enhanced/releases/latest), extract it into `%APPDATA%\fenn\plugins\`, then restart Fenn once.
+
+Nothing else to install: it runs on the Python that comes with Fenn.
+
+## Privacy
+
+Prayer times never need the internet. The plugin goes online only for these, over HTTPS, with no account, tracking or analytics:
+
+| When | Sent to | What is sent |
+|---|---|---|
+| You search for a city | `geocoding-api.open-meteo.com` | The city name you typed |
+| You choose a city (at most once a day) | `api.open-meteo.com` | Its coordinates, to get its UTC offset |
+| Automatic location is on (at most every 6 hours) | `get.geojs.io` | A plain request; GeoJS sees your IP address |
+| Once a day | `api.aladhan.com` | Today's date, for the Hijri date |
+
+Turn off **Automatic location** and pick your city by hand to make no location requests at all.
+
+<details>
+<summary><b>More details</b>: every feature, the taskbar, upgrading, files and tests</summary>
+
+### More screenshots
 
 Screenshots are of the plugin running in Fenn 0.7.0, using a demo setup with
 Makkah and the Umm al-Qura method (the notch tile is from 3.2).
@@ -47,7 +91,7 @@ Makkah and the Umm al-Qura method (the notch tile is from 3.2).
 
 Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
 
-## Features
+### Features
 
 - **Colour and icons** (new in 3.3): each prayer has its own colour through the
   day (Fajr orange, Sunrise gold, Dhuhr blue, Asr teal, Maghrib pink, Isha
@@ -78,7 +122,7 @@ Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
 - **Updates itself** (new in 3.3): copy new files over the installed ones and the
   plugin restarts within a few seconds, with no Fenn restart.
 
-## On Fenn's taskbar
+### On Fenn's taskbar
 
 New in 3.2. The next prayer is always one glance away on Fenn's glass taskbar,
 next to your other plugin items and the clock.
@@ -98,7 +142,7 @@ next to your other plugin items and the clock.
   </tr>
 </table>
 
-### What each part shows
+#### What each part shows
 
 | Where | What you see |
 |---|---|
@@ -107,7 +151,7 @@ next to your other plugin items and the clock.
 | **Click** | A popup: a ring and a bar showing how far through the wait you are, the next prayer and a live countdown to the second, in that prayer's colour; then today's five prayers with their coloured icons and sunrise, where the prayer whose time is running is marked *Now*, the next one *in…*, and passed ones get a tick; then your city, the Hijri date and **Open full page**. |
 | **Right-click** | **Open Prayer Companion** · **Choose city** · **Settings** · **Hide from taskbar**. The first three open the notch on that page. |
 
-### States
+#### States
 
 | When | On the bar |
 |---|---|
@@ -115,7 +159,7 @@ next to your other plugin items and the clock.
 | A prayer's time has begun (with *Alert when a prayer time begins* on) | A full green ring, **Now** and *Time for Isha*. The popup shows the alert with **Dismiss**. It goes back to the countdown after 20 minutes or when dismissed. |
 | No city chosen yet | *Prayer · Set a city* in orange. A click opens a popup with **Choose city**. |
 
-### Turning it on
+#### Turning it on
 
 1. In Fenn, open **Settings › Taskbar**, turn the taskbar on, and turn on
    *Plugin items* in its *Plugins on the bar* group.
@@ -123,7 +167,7 @@ next to your other plugin items and the clock.
    on or off. It is on by default, and *Hide from taskbar* in the right-click
    menu turns it off as well.
 
-### Good to know
+#### Good to know
 
 - It follows your settings: the 12/24-hour clock, *Live seconds* (the popup's
   countdown), *Show sunrise time* and, in the popup and preview, Arabic prayer
@@ -137,7 +181,7 @@ next to your other plugin items and the clock.
 - Fenn hides its taskbar while a full-screen app is in front; the item comes
   back with it.
 
-## Install
+### Install and upgrading in detail
 
 1. Download `prayer-companion-3.3.3.zip` from the
    [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
@@ -161,7 +205,7 @@ next to your other plugin items and the clock.
 notices within a few seconds and restarts itself. (Coming from 3.2.x, restart Fenn
 once, because the older version can't restart itself.)
 
-## Dependencies
+### Dependencies
 
 None. The plugin uses only the Python standard library and runs on the Python that
 Fenn ships (3.13). It includes `fenn.py`, the official helper that comes with
@@ -183,25 +227,7 @@ Requests are cached and spaced out. Location is checked every 6 hours, a city's
 offset and the Hijri date once a day, and a failed request waits 5 minutes before
 it is tried again.
 
-## What it sends online
-
-The plugin makes only the requests below, all over HTTPS, with no account, API
-key, tracking or analytics. Each identifies itself as
-`Fenn-Prayer-Companion/3.3`. Nothing else leaves your computer: your settings
-and saved places stay in Fenn's plugin data folder.
-
-| When | Sent to | What is sent |
-|---|---|---|
-| You search for a city | `geocoding-api.open-meteo.com` | The city name you typed |
-| You choose a city (at most once a day per city) | `api.open-meteo.com` | That city's latitude and longitude, rounded to 4 decimals, to get its UTC offset |
-| Automatic location is on (at most every 6 hours) | `get.geojs.io` | A plain request with no data in it. GeoJS sees your IP address, which is how it estimates your city |
-| Once a day | `api.aladhan.com` | Today's date, to get the Umm al-Qura Hijri date |
-
-To make no location requests at all, turn off **Automatic location** in
-Settings or on the Location page and pick your city by hand. Prayer times are
-calculated on your computer, so they never need the internet.
-
-## Files
+### Files
 
 | File | Role |
 |---|---|
@@ -220,7 +246,7 @@ calculated on your computer, so they never need the internet.
 | `CHANGELOG.md` | Release history |
 | `NOTICE.md` | Third-party notices (`fenn.py`, online services) |
 
-## Notes on layout (the old blank-space bug)
+### Notes on layout (the old blank-space bug)
 
 Earlier versions had a large empty area above the headings on Settings and
 Location. There were two causes, both confirmed:
@@ -250,7 +276,7 @@ now followed, and the tests check them on every screen:
 Fenn reads `page_size` only when it loads a plugin. After an upgrade, restart
 Fenn once so the page opens at its full height.
 
-## Tests
+### Tests
 
 From the repository folder, run the suite with the Python that ships with Fenn:
 
@@ -270,15 +296,13 @@ The suite checks:
 - midnight, time zones and reminders;
 - a real run of `main.py` over Fenn's stdin/stdout protocol.
 
+</details>
+
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE). `fenn.py` is Fenn's own helper and is **not**
-covered by the MIT licence; see [`NOTICE.md`](NOTICE.md).
+MIT. See [`LICENSE`](LICENSE). `fenn.py` is Fenn's own helper and is not covered
+by the MIT licence; see [`NOTICE.md`](NOTICE.md).
 
-## Credits
-
-- Inspired by [fenn-prayer](https://github.com/mohannadnasreldin/fenn-prayer) by
-  Mohannad Nasreldin and [Prayer Companion](https://github.com/FForhad/prayer-companion)
-  by FForhad.
-- Prayer-time astronomy follows the PrayTimes method.
-- Fenn and its plugin helper `fenn.py` are by Gegucha.
+Made by Dhaanis Ali. Inspired by [fenn-prayer](https://github.com/mohannadnasreldin/fenn-prayer)
+and [Prayer Companion](https://github.com/FForhad/prayer-companion). Prayer-time
+astronomy follows the PrayTimes method. Fenn is by Gegucha.
