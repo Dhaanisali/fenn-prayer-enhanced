@@ -61,6 +61,13 @@ def bar(c, m):
 
 
 def preview(c, m):
+    """The hover card. Seen on screen in Fenn 0.7.0: a row placed straight in the preview's
+    root column is drawn taller than Fenn measures it, which cut off the card's bottom row.
+    So the rows sit one column in."""
+    return fenn.column([_preview(c, m)])
+
+
+def _preview(c, m):
     """Hover card: the next prayer, a big countdown and how far along the wait is."""
     if not m or not m["next"]:
         return fenn.column([
@@ -78,8 +85,7 @@ def preview(c, m):
         L.line([fenn.text(c.name(nxt["name"], day), size="big", bold=True)],
                fenn.text(c.clock(nxt["dt"]), size="title", color=col, bold=True, mono=True)),
         fenn.progress(m["progress"], color=col),
-        L.line([L.caption("Starts in " + left, "text")], L.caption(p["name"] if p else "")),
-    ], gap=6)
+        L.line([L.caption("Starts in " + left, "text")], L.caption(p["name"] if p else "")),    ], gap=6)
 
 
 def _row(c, m, prayer):

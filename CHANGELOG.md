@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.4 — 2026-12-07
+
+### Fixed
+- Taskbar hover preview: the bottom line (*Starts in…* and the city) was cut
+  off. Fenn draws a row placed straight in the preview taller than it measures
+  it, so the preview's rows now sit one column in, and a test checks for it.
+
 ## 3.3.3 — 2026-12-04
 
 ### Fixed
