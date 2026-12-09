@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://fenn.click/plugins/prayer-enhanced"><b>Get it in Fenn</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/DhanishAli/fenn-prayer-enhanced/releases/latest"><b>Download</b></a>
+  <a href="https://github.com/Dhaanisali/fenn-prayer-enhanced/releases/latest"><b>Download</b></a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">What's new</a>
 </p>
@@ -37,7 +37,7 @@
 
 **Easiest:** open [Prayer Companion on fenn.click](https://fenn.click/plugins/prayer-enhanced) and click **Install in Fenn**.
 
-**By hand:** download the ZIP from the [latest release](https://github.com/DhanishAli/fenn-prayer-enhanced/releases/latest), extract it into `%APPDATA%\fenn\plugins\`, then restart Fenn once.
+**By hand:** download the ZIP from the [latest release](https://github.com/Dhaanisali/fenn-prayer-enhanced/releases/latest), extract it into `%APPDATA%\fenn\plugins\`, then restart Fenn once.
 
 Nothing else to install: it runs on the Python that comes with Fenn.
 
@@ -184,7 +184,7 @@ next to your other plugin items and the clock.
 ### Install and upgrading in detail
 
 1. Download `prayer-companion-3.3.4.zip` from the
-   [latest release](https://github.com/DhanishAli/fenn-prayer-companion/releases/latest).
+   [latest release](https://github.com/Dhaanisali/fenn-prayer-enhanced/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
    - Extract the ZIP and copy the `prayer-companion` folder into
