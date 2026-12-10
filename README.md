@@ -183,7 +183,7 @@ next to your other plugin items and the clock.
 
 ### Install and upgrading in detail
 
-1. Download `prayer-companion-3.3.4.zip` from the
+1. Download `prayer-companion-3.3.5.zip` from the
    [latest release](https://github.com/Dhaanisali/fenn-prayer-enhanced/releases/latest).
 2. Install it with one of these:
    - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or

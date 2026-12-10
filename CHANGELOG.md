@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.3.5 — 2026-12-11
+
+### Fixed
+- Taskbar hover preview: the bottom line was still cut off in 3.3.4. Fenn gives
+  the card less height than it draws, so a short blank space now sits under it.
+
 ## 3.3.4 — 2026-12-07
 
 ### Fixed

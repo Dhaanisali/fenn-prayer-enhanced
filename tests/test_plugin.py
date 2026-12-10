@@ -786,6 +786,7 @@ class TaskbarTests(unittest.TestCase):
                 self.check(env.sent.last("preview")["view"], "preview")
                 # Fenn measures a row straight in the preview's root short and clips the card.
                 self.assertNotIn("row", [k.get("type") for k in env.sent.last("preview")["view"]["children"]])
+                self.assertEqual(env.sent.last("preview")["view"]["children"][-1]["type"], "spacer")
                 self.check(env.sent.last("popup")["view"], "popup")
                 if settings is MANUAL:
                     seg = bar["segments"][0]

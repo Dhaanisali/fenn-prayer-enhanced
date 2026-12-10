@@ -19,6 +19,7 @@ from api import place_line
 
 PREVIEW_WIDTH = 280   # keep in step with plugin.toml [taskbar]
 POPUP_WIDTH = 360
+PREVIEW_ROOM = 14     # blank space under the hover card, see preview()
 
 MENU = [
     {"id": "bar:open", "label": "Open Prayer Companion", "icon": "moon-stars"},
@@ -63,8 +64,9 @@ def bar(c, m):
 def preview(c, m):
     """The hover card. Seen on screen in Fenn 0.7.0: a row placed straight in the preview's
     root column is drawn taller than Fenn measures it, which cut off the card's bottom row.
-    So the rows sit one column in."""
-    return fenn.column([_preview(c, m)])
+    So the rows sit one column in. That alone still clips the last line, so a
+    spacer under them gives the card room Fenn does count."""
+    return fenn.column([_preview(c, m), fenn.spacer(size=PREVIEW_ROOM)], gap=0)
 
 
 def _preview(c, m):
