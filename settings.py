@@ -136,7 +136,7 @@ def view(c):
         ]
     # The rows go in one column under the header: a control row placed straight in as a
     # card's second child gets extra height in Fenn and its words drift above its icon.
-    reminders = L.card([L.section("Reminders", "alarm"), fenn.column(remind, gap=10)], gap=10)
+    reminders = L.card([L.section("Reminders", "alarm"), fenn.column([fenn.divider()] + remind, gap=10)], gap=10)
 
     p = c.place()
     location = L.card([

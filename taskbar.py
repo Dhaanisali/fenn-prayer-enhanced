@@ -19,13 +19,12 @@ from api import place_line
 
 PREVIEW_WIDTH = 280   # keep in step with plugin.toml [taskbar]
 POPUP_WIDTH = 360
-PREVIEW_ROOM = 14     # blank space under the hover card, see preview()
+PREVIEW_ROOM = 40     # blank space under the hover card, see preview()
 
 MENU = [
     {"id": "bar:open", "label": "Open Prayer Companion", "icon": "moon-stars"},
     {"id": "bar:location", "label": "Choose city", "icon": "map-pin"},
     {"id": "bar:settings", "label": "Settings", "icon": "gear"},
-    {"id": "bar:hide", "label": "Hide from taskbar", "icon": "x-circle"},
 ]
 
 

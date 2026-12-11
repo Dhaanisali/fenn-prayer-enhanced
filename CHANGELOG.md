@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.3.6 — 2026-12-11
+
+### Fixed
+- Taskbar hover preview: the bottom line could still be cut off, so there is more room under the card.
+- The first row of *Today's prayers* and of Settings › *Reminders* sat above its icon.
+- The taskbar right-click menu showed *Hide from taskbar* twice; Fenn's own entry is kept.
+
 ## 3.3.5 — 2026-12-11
 
 ### Fixed

@@ -544,9 +544,6 @@ class Controller:
             self.navigate({"bar:open": "home", "bar:location": "location", "bar:settings": "settings"}[eid])
             fenn.emit({"type": "close_popup"})
             self.app.show()
-        elif eid == "bar:hide":
-            s["taskbar"] = False
-            self.store.save_settings()
         elif eid == "data:open":
             self.app.open(self.store.data_dir)
         elif eid == "notice:close":

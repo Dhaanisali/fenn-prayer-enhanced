@@ -137,9 +137,10 @@ def schedule_card(c, m):
                                fenn.text(c.clock(m["today"]["Sunrise"]), size="small", color="dim", mono=True),
                                gap=8))
     # The rows go in one column under the header: a row placed straight in as a card's
-    # second child gets extra height in Fenn, which threw Fajr's words out of line.
+    # second child gets extra height in Fenn, which threw Fajr's words out of line, and so
+    # does the column's first row, hence the divider first.
     return L.card([L.section("Today's prayers", "list-checks", L.caption(method)),
-                   fenn.column(rows, gap=8)], gap=12)
+                   fenn.column([fenn.divider()] + rows, gap=8)], gap=12)
 
 
 def setup_card(c):
