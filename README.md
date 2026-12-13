@@ -35,11 +35,7 @@
 
 ## Install
 
-**Easiest:** open [Prayer Companion on fenn.click](https://fenn.click/plugins/prayer-enhanced) and click **Install in Fenn**.
-
-**By hand:** download the ZIP from the [latest release](https://github.com/Dhaanisali/fenn-prayer-enhanced/releases/latest), extract it into `%APPDATA%\fenn\plugins\`, then restart Fenn once.
-
-Nothing else to install: it runs on the Python that comes with Fenn.
+Extract the ZIP. Place `prayer-companion.exe` and `plugin.toml` together in `%APPDATA%\Fenn\plugins\prayer-enhanced`, then restart Fenn. Keep `%APPDATA%\Fenn\plugin-data\prayer-enhanced` to retain locations, settings, adjustments, and the Hijri cache.
 
 ## Privacy
 
@@ -181,128 +177,28 @@ next to your other plugin items and the clock.
 - Fenn hides its taskbar while a full-screen app is in front; the item comes
   back with it.
 
-### Install and upgrading in detail
+### Build and verify
 
-1. Download `prayer-companion-3.3.6.zip` from the
-   [latest release](https://github.com/Dhaanisali/fenn-prayer-enhanced/releases/latest).
-2. Install it with one of these:
-   - In Fenn's plugin manager, install from a ZIP file, if your build offers this; or
-   - Extract the ZIP and copy the `prayer-companion` folder into
-     `%APPDATA%\fenn\plugins\`, then restart Fenn.
-3. **Upgrading from an earlier Prayer plugin?** Delete or replace the old folder
-   (for example `%APPDATA%\fenn\plugins\fenn-prayer-companion` or `fenn-prayer`)
-   first. Two folders with the same plugin id conflict. Your settings and saved
-   places are kept; they live in `%APPDATA%\fenn\plugin-data\prayer-enhanced\`.
-   The plugin id is `prayer-enhanced` (it was `prayer` up to 3.2.0); on its first
-   run the plugin copies your settings and saved places from the old
-   `plugin-data\prayer\` folder, which it leaves untouched. Earlier
-   versions kept prayer records in `prayer_log.json` there. This version never
-   reads, changes or deletes that file, so delete it yourself if you don't want it.
-4. Restart Fenn once, so the page opens at its full height and the taskbar item
-   appears.
-
-**Updating from 3.3.0 on:** copy the new files over the installed ones. The plugin
-notices within a few seconds and restarts itself. (Coming from 3.2.x, restart Fenn
-once, because the older version can't restart itself.)
-
-### Dependencies
-
-None. The plugin uses only the Python standard library and runs on the Python that
-Fenn ships (3.13). It includes `fenn.py`, the official helper that comes with
-Fenn 0.6.3.
-
-Internet is optional and used only for:
-
-| Purpose | Service |
-|---|---|
-| City search, and a selected city's UTC offset | Open-Meteo (no key) |
-| Approximate location from your IP address | GeoJS (no key) |
-| Umm al-Qura Hijri date | Aladhan (no key) |
-
-Prayer times are always calculated offline. When you are offline:
-- the Hijri date uses the tabular calendar (fix it with the Hijri day offset if needed);
-- a newly searched city uses this PC's time zone until its own offset can be fetched.
-
-Requests are cached and spaced out. Location is checked every 6 hours, a city's
-offset and the Hijri date once a day, and a failed request waits 5 minutes before
-it is tried again.
-
-### Files
-
-| File | Role |
-|---|---|
-| `plugin.toml` | Manifest (only keys Fenn 0.6.3 accepts), with the `[taskbar]` preview/popup widths |
-| `main.py` | Entry point, state, navigation, events, timers, alerts, taskbar messages |
-| `fenn.py` | Official Fenn 0.6.3 plugin helper |
-| `layout.py` | The shared page layout, row/section/card helpers, the colour badges and prayer colours |
-| `dashboard.py` | Today page and the tile |
-| `taskbar.py` | Taskbar item, hover preview and click popup |
-| `settings.py` | Settings page and its method/fine-tune sub-pages |
-| `locations.py` | Location page |
-| `times.py` | Prayer-time astronomy, Hijri dates, formatting |
-| `storage.py` | Settings and saved places: validation, migration, safe saving |
-| `api.py` | Network calls with timeouts and friendly errors |
-| `tests/` | Test suite |
-| `CHANGELOG.md` | Release history |
-| `NOTICE.md` | Third-party notices (`fenn.py`, online services) |
-
-### Notes on layout (the old blank-space bug)
-
-Earlier versions had a large empty area above the headings on Settings and
-Location. There were two causes, both confirmed:
-
-1. The page root used `justify="top"`. Fenn 0.6.3 accepts only
-   `start | center | end`. It logged `unknown variant 'top'` and **rejected every
-   page message**, so the page never updated.
-2. Header rows such as Back + title sat directly in a column with no spacer. In
-   Fenn, a row like that stretches to the full height of the column.
-
-Every page now goes through `layout.page()`: a single scrolling root anchored with
-`justify="start"`, plus helpers that always end rows with a spacer.
-
-Checking every screen in Fenn 0.6.3 turned up four more renderer rules. Each is
-now followed, and the tests check them on every screen:
-
-- A nested row after a spacer takes all the remaining width, so nothing gets
-  right-aligned. Right-hand items go straight into the row.
-- A row holding a button, placed as a card's second child, gets extra height
-  and its button drops below centre.
-- A text node that contains Arabic is laid out right to left as a whole, which
-  reverses any Latin words or digits in it. Arabic prayer names therefore always
-  sit in their own text node. Sentences, tooltips and the Hijri date use Latin
-  script.
-- `width=0` means full width only for buttons. Text inputs need a real width.
-
-Fenn reads `page_size` only when it loads a plugin. After an upgrade, restart
-Fenn once so the page opens at its full height.
-
-### Tests
-
-From the repository folder, run the suite with the Python that ships with Fenn:
+Use stable Rust with the MSVC toolchain, Visual Studio C++ Build Tools, and the Windows SDK.
 
 ```powershell
-& "$env:LOCALAPPDATA\fenn\runtimes\python\python.exe" -m unittest discover -s tests -v
+cargo test --release --locked
+cargo clippy --release --locked --all-targets -- -D warnings
+cargo build --release --locked
+node tests/protocol.cjs
 ```
 
-The suite checks:
-- the manifest and that every module compiles;
-- prayer times against Aladhan;
-- every screen, and the taskbar preview and popup, against Fenn's view schema
-  and the layout rules above;
-- the taskbar item, its right-click menu, hiding it, and that the popup only
-  redraws while it is open;
-- settings persistence and offline behaviour;
-- location search, including stale results;
-- midnight, time zones and reminders;
-- a real run of `main.py` over Fenn's stdin/stdout protocol.
+The executable is at `target/release/prayer-companion.exe`. Node.js runs the development harness. Set `PRAYER_PYTHON_BASELINE` to a v3.3.5 plugin folder to compare the dashboard with the Python version.
+
+### Validation
+
+- Compared 72 schedules and civil Hijri conversions against v3.3.5 across six locations and three dates, including polar conditions, multiple calculation methods, and different Asr settings.
+- Compared dashboard times over the Fenn protocol and tested location navigation, method and time changes, persisted settings, notch badge, tile, preview, popup, and taskbar visibility.
+- Tested a live Kochi city search, applied its time zone, and fetched the Umm al-Qura date into the cache.
+- The interface was checked through its Fenn view data. Differences in pixel-level Windows rendering have not been assessed.
 
 </details>
 
 ## Licence
 
-MIT. See [`LICENSE`](LICENSE). `fenn.py` is Fenn's own helper and is not covered
-by the MIT licence; see [`NOTICE.md`](NOTICE.md).
-
-Made by Dhaanis Ali. Inspired by [fenn-prayer](https://github.com/mohannadnasreldin/fenn-prayer)
-and [Prayer Companion](https://github.com/FForhad/prayer-companion). Prayer-time
-astronomy follows the PrayTimes method. Fenn is by Gegucha.
+MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).

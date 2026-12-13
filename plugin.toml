@@ -2,12 +2,12 @@ id = "prayer-enhanced"
 name = "Prayer Companion"
 icon = "moon-stars"
 size = "wide"
-run = ["python", "main.py"]
+run = ["./prayer-companion.exe"]
 mode = "live"
 page_size = [560, 480]
 description = "Prayer times calculated offline, a live next-prayer countdown, the day's schedule, Hijri date, city search and reminders."
 author = "Dhaanisali"
-version = "3.3.6"
+version = "4.0.1"
 
 [taskbar]
 preview_width = 280

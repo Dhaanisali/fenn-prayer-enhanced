@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.1 (2026-12-13)
+
+- Ported Prayer Companion to native Rust for x64 Windows and preserved the plugin ID, settings, and prayer schedules.
+- Fixed stale city-search state, page reopening, and Fenn card alignment.
+- Preserved the v3.3.6 taskbar preview spacing and menu behavior.
+
 ## 3.3.6 — 2026-12-11
 
 ### Fixed
