@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod http;
+mod scene;
 mod times;
 mod views;
 
@@ -343,6 +344,7 @@ struct App {
     preview: bool,
     popup: bool,
     tile: String,
+    tile_size: (f64, f64),
     width: u64,
     accent: String,
     query: String,
@@ -384,7 +386,8 @@ impl App {
             preview: false,
             popup: false,
             tile: "wide".into(),
-            width: 560,
+            tile_size: (104., 36.),
+            width: 536,
             accent: "#7C5CFF".into(),
             query: String::new(),
             results: None,
@@ -891,12 +894,22 @@ impl App {
             Some("preview_close") => self.preview = false,
             Some("taskbar") => self.taskbar = v["on"].as_bool().unwrap_or(false),
             Some("layout") => match v["target"].as_str() {
-                Some("tile") => self.tile = v["size"].as_str().unwrap_or("wide").into(),
+                Some("tile") => {
+                    self.tile = v["size"].as_str().unwrap_or("wide").into();
+                    let side = |key: &str, or: f64| {
+                        v[key]
+                            .as_f64()
+                            .filter(|n| (24. ..=600.).contains(n))
+                            .unwrap_or(or)
+                    };
+                    let tall = if self.tile == "large" { 78. } else { 36. };
+                    self.tile_size = (side("width", 104.), side("height", tall));
+                }
                 Some("page") => {
                     self.width = v["width"]
                         .as_f64()
                         .filter(|width| *width > 200.)
-                        .map_or(560, |width| width.round() as u64)
+                        .map_or(536, |width| width.round() as u64)
                 }
                 _ => {}
             },

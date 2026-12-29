@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- **A sky on the notch and the taskbar.** The Today page, the wide and large tiles, the taskbar popup and the hover card show the day as a path over a skyline: the sun or moon sits where it is now, the sky follows the real time of day, and each prayer has its own colour. The Today page and the popup list the five prayers side by side.
+- **Location and Settings match.** Both open with the sky as it is now, with your city or the page's name on it, and their cards follow the Today page. So do *Calculation method* and *Fine-tune times*.
+- The taskbar item takes the next prayer's colour.
+
+### Fixed
+- **Diyanet (Türkiye)** and **Dubai** times now match the official timetables: sunrise, Dhuhr, Asr and Maghrib were up to 8 minutes off. If you corrected these yourself in *Adjust times*, set those adjustments back to 0.
+
 ## 4.0.1 (2026-12-13)
 
 - Ported Prayer Companion to native Rust for x64 Windows and preserved the plugin ID, settings, and prayer schedules.

@@ -94,13 +94,14 @@ Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
   purple), used for its icon, the countdown ring and the progress bar. Headers,
   sections and settings have tinted icon badges, and the rest follows Fenn's
   theme and accent colour.
-- **Today**: a greeting; your city (with how accurate it is) and the Hijri and
-  Gregorian dates as two small cards; the next prayer with a live countdown,
-  progress ring and bar in that prayer's colour; and all five prayers with their
+- **Today**: a greeting; a sky that follows the real time of day, with the sun or
+  moon where it is now, the next prayer, a live countdown and a progress bar; the
+  five prayers side by side; your city (with how accurate it is) and the Hijri and
+  Gregorian dates as two small cards; and all five prayers listed with their
   times and live state (Now · until…, Up next · in…, Passed, Upcoming), plus
   sunrise. The current or next prayer sits on its own highlighted card, and
   passed prayers turn grey with a tick.
-- **Location**: approximate automatic detection (you can turn it off), city search,
+- **Location**: your city on the same sky; approximate automatic detection (you can turn it off), city search,
   up to 8 saved places, and switching between them. Manual search never depends on
   automatic detection.
 - **Settings**: 12/24-hour clock, English/Arabic prayer names, live seconds, sunrise
@@ -110,8 +111,8 @@ Taskbar screenshots are in [On Fenn's taskbar](#on-fenns-taskbar).
   prayer time), and a button to open your data folder. Every row has a coloured
   icon. Clock, Prayer names, Asr time and Remind me before are dropdowns: the
   current choice sits on a button, and clicking it lists the choices underneath.
-- **Tile**: works at the small, wide and large tile sizes. The badge ring fills
-  toward the next prayer and pulses for reminders.
+- **Tile**: works at the small, wide and large tile sizes; wide and large show the
+  same sky. The badge ring fills toward the next prayer and pulses for reminders.
 - **Taskbar** (new in 3.2): the countdown on Fenn's glass taskbar, a preview on
   hover, today's schedule on click, and a right-click menu. See
   [On Fenn's taskbar](#on-fenns-taskbar).
@@ -143,8 +144,8 @@ next to your other plugin items and the clock.
 | Where | What you see |
 |---|---|
 | **On the bar** | The next prayer's icon inside a ring that fills as its time nears, the countdown (`8h 43m`, `47m`, `<1m`), and under it the prayer and its time (`Fajr 5:22 AM`). |
-| **Hover** | A preview card: *Next prayer* with *Today* or *Tomorrow*, the prayer's name, its time, a progress bar in the prayer's colour, *Starts in…* and your city. |
-| **Click** | A popup: a ring and a bar showing how far through the wait you are, the next prayer and a live countdown to the second, in that prayer's colour; then today's five prayers with their coloured icons and sunrise, where the prayer whose time is running is marked *Now*, the next one *in…*, and passed ones get a tick; then your city, the Hijri date and **Open full page**. |
+| **Hover** | A preview card: the sky as it is now, *Next prayer*, its name and time, *Starts in…* and your city. |
+| **Click** | A popup: the sky with the sun or moon where it is now, the next prayer and a live countdown with a progress bar; then the five prayers side by side, where the prayer whose time is running is marked *Now*, the next one *Next* or *Tomorrow*, and passed ones get a tick; then sunrise, the Hijri date and **Open full page**. |
 | **Right-click** | **Open Prayer Companion** · **Choose city** · **Settings** · **Hide from taskbar**. The first three open the notch on that page. |
 
 #### States

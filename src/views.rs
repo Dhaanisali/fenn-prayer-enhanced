@@ -1,6 +1,7 @@
 use crate::{
     App, Model, REMIND,
-    times::{self, DAY, PRAYERS},
+    scene::{self, Day, Stop, label, rect, tint},
+    times::{self, DAY, Next, PRAYERS},
 };
 use serde_json::{Value, json};
 use std::time::Instant;
@@ -95,19 +96,28 @@ fn toggle(id: &str, on: bool) -> Value {
 fn section(name: &str, glyph: &str, color: &str, right: Vec<Value>) -> Value {
     line(vec![badge(glyph, color, 24), strong(name)], right, 8)
 }
+/// A heading, a line and its rows, like Today's prayers.
+fn group(heading: Value, rows: Vec<Value>) -> Value {
+    let rows = std::iter::once(json!({"type":"divider"})).chain(rows);
+    card(vec![heading, column(rows.collect(), 10)], 12, 12)
+}
+/// Text drawn on a canvas neither wraps nor shrinks.
+fn clip(s: &str, max: usize) -> String {
+    if s.chars().count() <= max {
+        return s.into();
+    }
+    s.chars().take(max - 1).chain(['…']).collect()
+}
 fn setting(name: &str, detail: &str, control: Value, glyph: &str, color: &str) -> Value {
     let mut v = vec![text(name, "body", "text", false)];
     if !detail.is_empty() {
         v.push(cap(detail));
     }
     line(
-        vec![badge(glyph, color, 26), column(v, 0)],
+        vec![badge(glyph, color, 30), column(v, 0)],
         vec![control],
         8,
     )
-}
-fn meter(frac: f64, color: &str) -> Value {
-    json!({"type":"progress","value":frac,"color":color})
 }
 fn ring(frac: f64, label: impl AsRef<str>, size: u8, color: &str) -> Value {
     json!({"type":"ring","value":frac,"label":label.as_ref(),"size":size,"color":color})
@@ -138,100 +148,17 @@ fn page(id: &str, header: Value, blocks: Vec<Value>) -> Value {
       {"type":"row","children":[{"type":"column","children":children,"gap":12,"justify":"start"},{"type":"spacer","size":10}]}]})
 }
 impl App {
-    fn header(&self, title: &str, subtitle: &str, glyph: &str, tone: &str, action: Value) -> Value {
+    fn header(&self, title: &str, subtitle: &str, glyph: &str, tone: &str) -> Value {
         line(
             vec![
                 badge(glyph, tone, 38),
                 column(vec![text(title, "title", "text", true), cap(subtitle)], 0),
             ],
-            vec![action],
+            vec![],
             10,
         )
     }
-    fn next_card(&self, m: &Model, popup: bool) -> Value {
-        let Some(n) = m.next else {
-            return banner(
-                "Prayer times unavailable here today",
-                "Try another calculation method in Settings.",
-                Value::Null,
-                ("warning", ORANGE),
-            );
-        };
-        let day = n.at.div_euclid(DAY);
-        let tomorrow = day != m.day;
-        let (_, _, color) = style(n.name);
-        let name = self.name(n.name, day);
-        let time = self.clock(Some(n.at));
-        let label = format!("{time}{}", if tomorrow { " · tomorrow" } else { "" });
-        let left = times::countdown(n.at - m.now, self.settings.seconds);
-        let mut count = column(vec![cap("Starts in"), mono(left, "title", color, true)], 0);
-        count["align"] = "end".into();
-        let mut name_nodes = vec![];
-        if popup {
-            name_nodes.push(text("Next prayer", "small", color, true));
-        }
-        name_nodes.push(text(
-            name,
-            if popup { "title" } else { "big" },
-            "text",
-            true,
-        ));
-        name_nodes.push(text(
-            if popup {
-                label
-            } else {
-                format!("Begins at {label}")
-            },
-            "small",
-            "text",
-            false,
-        ));
-        let mut nodes = vec![];
-        if !popup {
-            nodes.push(line(
-                vec![
-                    prayer_badge(n.name, 26, false),
-                    text("NEXT PRAYER", "small", color, true),
-                ],
-                vec![cap(if tomorrow { "Tomorrow" } else { "Today" })],
-                8,
-            ));
-        }
-        nodes.push(line(
-            vec![
-                ring(
-                    m.progress,
-                    format!("{}%", (m.progress * 100.).round_ties_even()),
-                    if popup { 54 } else { 62 },
-                    color,
-                ),
-                column(name_nodes, if popup { 0 } else { 2 }),
-            ],
-            vec![count],
-            if popup { 12 } else { 14 },
-        ));
-        nodes.push(meter(m.progress, color));
-        if !popup {
-            let prev = PRAYERS
-                .into_iter()
-                .find(|p| m.today.get(p) == Some(&n.start))
-                .unwrap_or("Isha");
-            nodes.push(line(
-                vec![
-                    icon("clock", 12, "dim"),
-                    cap(self.name(prev, m.day)),
-                    cap(self.clock(Some(n.start))),
-                ],
-                vec![
-                    text(name, "small", color, true),
-                    text(time, "small", color, true),
-                ],
-                4,
-            ));
-        }
-        card(nodes, 10, if popup { 12 } else { 14 })
-    }
-    fn prayer_rows(&self, m: &Model, popup: bool) -> Vec<Value> {
+    fn prayer_rows(&self, m: &Model) -> Vec<Value> {
         let mut rows = vec![];
         for (index, p) in PRAYERS.into_iter().enumerate() {
             let at = m.today.get(p).copied();
@@ -250,18 +177,13 @@ impl App {
                 m.next.filter(|n| n.name == "Fajr").map(|n| n.at)
             };
             let status = if current {
-                if popup {
-                    "Now".into()
-                } else {
-                    end.map_or_else(
-                        || "Now".into(),
-                        |t| format!("Now · until {}", self.clock(Some(t))),
-                    )
-                }
+                end.map_or_else(
+                    || "Now".into(),
+                    |t| format!("Now · until {}", self.clock(Some(t))),
+                )
             } else if next {
                 format!(
-                    "{}in {}",
-                    if popup { "" } else { "Up next · " },
+                    "Up next · in {}",
                     times::countdown(at.unwrap_or(m.now) - m.now, false)
                 )
             } else if passed {
@@ -282,9 +204,6 @@ impl App {
             if passed {
                 right.push(icon("check-circle", 14, "dim"));
             }
-            if popup && highlight {
-                right.push(text(&status, "small", tone, true));
-            }
             right.push(mono(
                 self.clock(at),
                 "body",
@@ -301,32 +220,18 @@ impl App {
                 self.name(p, m.day),
                 "body",
                 if passed { "dim" } else { "text" },
-                !popup || highlight,
+                true,
             );
-            let label = if popup {
-                label
-            } else {
-                column(vec![label, text(status, "small", tone, highlight)], 0)
-            };
+            let label = column(vec![label, text(status, "small", tone, highlight)], 0);
             let row = line(
                 vec![
-                    prayer_badge(
-                        p,
-                        if popup {
-                            26
-                        } else if highlight {
-                            34
-                        } else {
-                            30
-                        },
-                        passed,
-                    ),
+                    prayer_badge(p, if highlight { 34 } else { 30 }, passed),
                     label,
                 ],
                 right,
                 10,
             );
-            rows.push(if !popup && highlight {
+            rows.push(if highlight {
                 card(vec![row], 8, 8)
             } else {
                 row
@@ -335,13 +240,11 @@ impl App {
                 && self.settings.show_sunrise
                 && let Some(&at) = m.today.get("Sunrise")
             {
-                let mut left = vec![
-                    badge("sun-dim", GOLD, if popup { 20 } else { 22 }),
+                let left = vec![
+                    badge("sun-dim", GOLD, 22),
                     cap(self.name("Sunrise", m.day)),
+                    cap("· Fajr time ends"),
                 ];
-                if !popup {
-                    left.push(cap("· Fajr time ends"));
-                }
                 rows.push(line(
                     left,
                     vec![mono(self.clock(Some(at)), "small", "dim", false)],
@@ -406,7 +309,7 @@ impl App {
             8,
             10,
         );
-        let mut blocks = vec![grid(vec![where_, date], 2)];
+        let mut blocks = vec![];
         if let Some((title, detail, _)) = &self.notice {
             blocks.push(banner(
                 title,
@@ -460,8 +363,20 @@ impl App {
                 12,
             ));
         } else {
-            blocks.push(self.next_card(m, false));
+            blocks.extend(match m.next {
+                Some(n) => {
+                    let width = self.width.max(300) as f64;
+                    vec![self.sky_card(m, n, width), self.prayer_strip(m, n, width)]
+                }
+                None => vec![banner(
+                    "Prayer times unavailable here today",
+                    "Try another calculation method in Settings.",
+                    Value::Null,
+                    ("warning", ORANGE),
+                )],
+            });
         }
+        blocks.push(grid(vec![where_, date], 2));
         blocks.push(card(
             vec![
                 section(
@@ -472,7 +387,7 @@ impl App {
                 ),
                 column(
                     std::iter::once(json!({"type":"divider"}))
-                        .chain(self.prayer_rows(m, false))
+                        .chain(self.prayer_rows(m))
                         .collect(),
                     8,
                 ),
@@ -494,20 +409,13 @@ impl App {
         };
         page(
             "pg:home",
-            self.header(
-                greeting,
-                "Assalamu alaikum",
-                "moon-stars",
-                &self.accent,
-                Value::Null,
-            ),
+            self.header(greeting, "Assalamu alaikum", "moon-stars", &self.accent),
             blocks,
         )
     }
     fn tile_view(&self, m: &Model) -> Value {
         let mut tile = if let Some(n) = m.next {
             let day = n.at.div_euclid(DAY);
-            let (i, _, color) = style(n.name);
             let name = self.name(n.name, day);
             let time = self.clock(Some(n.at));
             let left = times::countdown(n.at - m.now, false);
@@ -515,35 +423,46 @@ impl App {
             let mut v = match self.tile.as_str() {
                 "small" => {
                     let label: String = times::name(n.name, false, day).chars().take(3).collect();
-                    let mut v = column(vec![ring(m.progress, label, 36, color)], 2);
+                    let mut v = column(vec![ring(m.progress, label, 36, style(n.name).2)], 2);
                     v["align"] = "center".into();
                     v
                 }
-                "large" => column(
-                    vec![
-                        line(
-                            vec![prayer_badge(n.name, 22, false), cap("Next")],
-                            vec![],
-                            6,
-                        ),
-                        text(name, "title", "text", true),
-                        mono(time, "body", color, true),
-                        cap(format!("in {left}")),
-                        meter(m.progress, color),
-                    ],
-                    2,
-                ),
-                _ => column(
-                    vec![
-                        line(
-                            vec![icon(i, 13, color), text(name, "small", "text", true)],
-                            vec![mono(time, "small", color, true)],
-                            4,
-                        ),
-                        line(vec![cap(format!("in {left}"))], vec![], 8),
-                    ],
-                    2,
-                ),
+                size => {
+                    let (w, h) = self.tile_size;
+                    let color = style(n.name).1;
+                    let (soft, white) = (tint(color), "#FFFFFF");
+                    let left = format!("in {left}");
+                    let large = size == "large";
+                    let spot = if large {
+                        (w - 14., 14.)
+                    } else {
+                        (w - 13., h - 13.)
+                    };
+                    let mut shapes = self.sky(m, w, h, Some(spot));
+                    shapes.extend(if large {
+                        vec![
+                            label(8., 14., name, 14, white, "start", true),
+                            label(8., 30., &time, 12, &soft, "start", true),
+                            label(8., 45., &left, 11, white, "start", false),
+                            rect(8., h - 6., w - 16., 2.5, 1., "#FFFFFF33"),
+                            rect(
+                                8.,
+                                h - 6.,
+                                ((w - 16.) * m.progress).max(2.5),
+                                2.5,
+                                1.,
+                                color,
+                            ),
+                        ]
+                    } else {
+                        vec![
+                            label(7., 11., name, 11, white, "start", true),
+                            label(w - 6., 11., &time, 11, &soft, "end", true),
+                            label(7., 25., &left, 10, white, "start", false),
+                        ]
+                    });
+                    json!({"type":"canvas","width":w,"height":h,"shapes":shapes})
+                }
             };
             v["tooltip"] = tip.into();
             v
@@ -567,7 +486,9 @@ impl App {
                 2,
             )
         };
-        tile["justify"] = "center".into();
+        if tile["type"] == "column" {
+            tile["justify"] = "center".into();
+        }
         tile
     }
     fn bar_view(&self, m: &Model) -> Value {
@@ -591,7 +512,7 @@ impl App {
             } else {
                 let left = times::countdown(n.at - m.now, false);
                 (
-                    json!({"text":left,"icon":style(n.name).0,"sub":format!("{name} {time}"),"color":"accent","ring":(m.progress*1000.).round()/1000.}),
+                    json!({"text":left,"icon":style(n.name).0,"sub":format!("{name} {time}"),"color":style(n.name).2,"ring":(m.progress*1000.).round()/1000.}),
                     format!(
                         "{name} at {time}{} · in {left} · Right-click for more",
                         if day != m.day { " tomorrow" } else { "" }
@@ -607,26 +528,44 @@ impl App {
         json!({"type":"bar","segments":[segment],"tooltip":tip,"menu":menu})
     }
     fn preview_view(&self, m: &Model) -> Value {
-        let view = if let Some(n) = m.next {
+        if let Some(n) = m.next {
             let day = n.at.div_euclid(DAY);
-            let color = style(n.name).2;
             let left = times::countdown(n.at - m.now, false);
+            let soft = tint(style(n.name).1);
+            let when = if day == m.day { "" } else { " · tomorrow" };
+            let mut sky = self.sky(m, 256., 112., None);
+            sky.extend([
+                label(
+                    11.,
+                    15.,
+                    &format!("Next prayer{when}"),
+                    11,
+                    &soft,
+                    "start",
+                    false,
+                ),
+                label(
+                    11.,
+                    34.,
+                    self.name(n.name, day),
+                    20,
+                    "#FFFFFF",
+                    "start",
+                    true,
+                ),
+                label(
+                    245.,
+                    34.,
+                    &self.clock(Some(n.at)),
+                    16,
+                    "#FFFFFF",
+                    "end",
+                    true,
+                ),
+            ]);
             column(
                 vec![
-                    line(
-                        vec![
-                            prayer_badge(n.name, 22, false),
-                            text("NEXT PRAYER", "small", color, true),
-                        ],
-                        vec![cap(if day == m.day { "Today" } else { "Tomorrow" })],
-                        6,
-                    ),
-                    line(
-                        vec![text(self.name(n.name, day), "big", "text", true)],
-                        vec![mono(self.clock(Some(n.at)), "title", color, true)],
-                        8,
-                    ),
-                    meter(m.progress, color),
+                    json!({"type":"canvas","width":256,"height":112,"shapes":sky}),
                     line(
                         vec![text(format!("Starts in {left}"), "small", "text", false)],
                         vec![cap(self.place().map_or("", |p| p.name.as_str()))],
@@ -636,7 +575,8 @@ impl App {
                 6,
             )
         } else {
-            column(
+            // Fenn measures a card of rows about 30 px short, so it needs room below.
+            let view = column(
                 vec![
                     line(
                         vec![
@@ -652,12 +592,158 @@ impl App {
                     ),
                 ],
                 6,
-            )
-        };
-        column(vec![view, json!({"type":"spacer","size":40})], 0)
+            );
+            column(vec![view, json!({"type":"spacer","size":40})], 0)
+        }
+    }
+    fn sky(&self, m: &Model, w: f64, h: f64, spot: Option<(f64, f64)>) -> Vec<Value> {
+        let minute = |at: i64| (at - m.day * DAY).div_euclid(60) as f64;
+        let time = |p: &str| m.today.get(p).map(|&at| minute(at));
+        let stops: Vec<_> = PRAYERS
+            .into_iter()
+            .filter_map(|p| {
+                Some(Stop {
+                    minute: time(p)?,
+                    color: style(p).1,
+                    next: m.next.is_some_and(|n| n.name == p),
+                })
+            })
+            .collect();
+        let day = Day::new(time("Sunrise"), time("Maghrib"), minute(m.now));
+        scene::draw(w, h, &day, &stops, spot)
+    }
+    fn sky_card(&self, m: &Model, n: Next, width: f64) -> Value {
+        let day = n.at.div_euclid(DAY);
+        let color = style(n.name).1;
+        let soft = tint(color);
+        let when = if day == m.day { "" } else { " · tomorrow" };
+        let left = times::countdown(n.at - m.now, self.settings.seconds);
+        let place = clip(self.place().map_or("", |p| &p.name), 25);
+        let mut sky = self.sky(m, width, 218., None);
+        sky.extend([
+            label(
+                14.,
+                19.,
+                &format!("Next prayer{when}"),
+                12,
+                &soft,
+                "start",
+                false,
+            ),
+            label(
+                14.,
+                43.,
+                self.name(n.name, day),
+                26,
+                "#FFFFFF",
+                "start",
+                true,
+            ),
+            label(
+                14.,
+                66.,
+                &self.clock(Some(n.at)),
+                13,
+                "#FFFFFF",
+                "start",
+                false,
+            ),
+            label(width - 14., 19., "Starts in", 12, &soft, "end", false),
+            label(width - 14., 42., &left, 20, "#FFFFFF", "end", true),
+            label(width - 14., 66., &place, 12, "#FFFFFF", "end", false),
+            rect(14., 205., width - 28., 4., 2., "#FFFFFF33"),
+            rect(
+                14.,
+                205.,
+                ((width - 28.) * m.progress).max(4.),
+                4.,
+                2.,
+                color,
+            ),
+        ]);
+        json!({"type":"canvas","width":width,"height":218,"shapes":sky})
+    }
+    /// The five prayers side by side, on one canvas so the columns line up.
+    fn prayer_strip(&self, m: &Model, n: Next, total: f64) -> Value {
+        let width = total / PRAYERS.len() as f64;
+        let mut shapes = vec![];
+        for (i, p) in PRAYERS.into_iter().enumerate() {
+            let (glyph, color, _) = style(p);
+            let next = p == n.name;
+            let current = m.current == Some(p);
+            let tomorrow = next && n.at.div_euclid(DAY) != m.day;
+            let at = if next {
+                Some(n.at)
+            } else {
+                m.today.get(p).copied()
+            };
+            let passed = !next && !current && at.is_some_and(|t| t <= m.now);
+            let (left, x) = (width * i as f64, width * (i as f64 + 0.5));
+            if next || current {
+                let mut frame = rect(left + 2., 1., width - 4., 90., 10., &format!("{color}26"));
+                if next {
+                    frame["stroke"] = format!("{color}80").into();
+                    frame["width"] = 1.into();
+                }
+                shapes.push(frame);
+            }
+            let (glyph, color) = if passed {
+                ("check", GREY)
+            } else {
+                (glyph, color)
+            };
+            let ink = if passed { "dim" } else { "text" };
+            shapes.extend([
+                scene::circle(x, 22., 14., &format!("{color}2E")),
+                json!({"type":"icon","x":x,"y":22,"icon":glyph,"size":15,"color":color,"fill":!passed}),
+                label(x, 47., self.name(p, m.day), 12, ink, "center", false),
+                label(x, 63., &self.clock(at), 12, ink, "center", true),
+            ]);
+            let status = if current {
+                Some(("Now", GREEN))
+            } else if tomorrow {
+                Some(("Tomorrow", color))
+            } else if next {
+                Some(("Next", color))
+            } else {
+                None
+            };
+            if let Some((word, tone)) = status {
+                shapes.push(label(x, 80., word, 11, tone, "center", true));
+            }
+        }
+        json!({"type":"canvas","width":total,"height":92,"shapes":shapes})
+    }
+    /// The top of the Location and Settings pages: the sky as it is now, with words on it.
+    fn sky_banner(&self, m: &Model, title: &str, subtitle: &str, extra: Vec<Value>) -> Value {
+        let width = self.width.max(300) as f64;
+        let mut sky = self.sky(m, width, 112., Some((width - 150., 26.)));
+        let white = "#FFFFFF";
+        sky.push(label(14., 30., &clip(title, 22), 22, white, "start", true));
+        sky.push(label(
+            14.,
+            56.,
+            &clip(subtitle, 44),
+            12,
+            white,
+            "start",
+            false,
+        ));
+        sky.extend(extra);
+        json!({"type":"canvas","width":width,"height":112,"shapes":sky})
+    }
+    fn sunrise_note(&self, m: &Model) -> Vec<Value> {
+        match m.today.get("Sunrise") {
+            Some(&at) if self.settings.show_sunrise => vec![
+                icon("sun-dim", 14, "yellow"),
+                cap(self.name("Sunrise", m.day)),
+                cap(self.clock(Some(at))),
+            ],
+            _ => vec![],
+        }
     }
     fn popup_view(&self, m: &Model) -> Value {
-        if m.next.is_none() {
+        let Some(n) = m.next else {
             return column(
                 vec![
                     note("Choose your city to see today's prayer times.", "dim"),
@@ -665,24 +751,21 @@ impl App {
                 ],
                 10,
             );
-        }
+        };
         let mut nodes = vec![];
-        if let Some((n, _)) = self.alert {
+        if let Some((now, _)) = self.alert {
             nodes.push(banner(
-                &format!("It's time for {}", times::name(n, false, m.day)),
+                &format!("It's time for {}", times::name(now, false, m.day)),
                 "",
                 button("alert:dismiss", "Dismiss", "check", false, false),
                 ("alarm", GREEN),
             ));
         }
         nodes.extend([
-            self.next_card(m, true),
-            card(self.prayer_rows(m, true), 8, 12),
+            self.sky_card(m, n, 332.),
+            self.prayer_strip(m, n, 332.),
             line(
-                vec![
-                    icon("map-pin", 14, "pink"),
-                    cap(self.place().map_or("", |p| p.name.as_str())),
-                ],
+                self.sunrise_note(m),
                 vec![icon("calendar-blank", 14, "green"), cap(self.hijri(m.day))],
                 6,
             ),
@@ -692,21 +775,21 @@ impl App {
     }
     fn location(&self, m: &Model) -> Value {
         let s = &self.settings;
-        let active = if let Some(p) = self.place() {
+        let mut blocks = if let Some(p) = self.place() {
             let (mode, color, description) = if self.actual_auto() {
                 (
                     "Automatic",
-                    "teal",
+                    TEAL,
                     "Approximate location from your internet connection.",
                 )
             } else if s.auto {
                 (
                     "Saved city",
-                    "orange",
+                    ORANGE,
                     "Automatic location isn't available yet, so your saved city is used.",
                 )
             } else {
-                ("Selected", "green", "You chose this city.")
+                ("Selected", GREEN, "You chose this city.")
             };
             let subtitle = [p.region.as_str(), p.country.as_str()]
                 .into_iter()
@@ -722,37 +805,32 @@ impl App {
             } else {
                 "the city's time zone"
             };
-            card(
-                vec![
-                    line(
-                        vec![
-                            badge("map-pin", ROSE, 42),
-                            column(vec![text(&p.name, "title", "text", true), cap(subtitle)], 0),
-                        ],
-                        vec![text(mode, "small", color, true)],
-                        10,
-                    ),
-                    note(
-                        format!(
-                            "{description} Times use {zone} (UTC{sign}{:02}:{:02}) · {:.2}, {:.2}",
-                            off / 3600,
-                            off % 3600 / 60,
-                            p.lat,
-                            p.lon
-                        ),
-                        "dim",
-                    ),
-                ],
-                8,
-                12,
-            )
+            let zone_time = format!(
+                "UTC{sign}{:02}:{:02} · {:.2}, {:.2}",
+                off / 3600,
+                off % 3600 / 60,
+                p.lat,
+                p.lon
+            );
+            let right = self.width.max(300) as f64 - 14.;
+            let extra = vec![
+                label(right, 26., mode, 12, &tint(color), "end", true),
+                label(14., 101., &zone_time, 11, "#FFFFFF", "start", false),
+            ];
+            vec![
+                self.sky_banner(m, &p.name, &subtitle, extra),
+                note(format!("{description} Times use {zone}."), "dim"),
+            ]
         } else {
-            banner(
-                "No location selected",
-                "Search for your city below, or turn on automatic location.",
-                Value::Null,
-                ("map-pin-line", ORANGE),
-            )
+            vec![
+                self.sky_banner(m, "Location", "Choose where you pray", vec![]),
+                banner(
+                    "No location selected",
+                    "Search for your city below, or turn on automatic location.",
+                    Value::Null,
+                    ("map-pin-line", ORANGE),
+                ),
+            ]
         };
         let mut auto = vec![
             section(
@@ -834,27 +912,25 @@ impl App {
         } else if !self.query.is_empty() {
             search.push(note("Type at least two letters.", "dim"));
         }
-        let mut saved = vec![
-            section(
-                "Saved places",
-                "bookmark-simple",
-                GOLD,
-                vec![cap(format!("{}/8", s.places.len()))],
-            ),
-            note(
-                if s.places.is_empty() {
-                    "Cities you choose are kept here so you can switch quickly."
-                } else {
-                    "Choose Use to switch city."
-                },
-                "dim",
-            ),
-        ];
+        let heading = section(
+            "Saved places",
+            "bookmark-simple",
+            GOLD,
+            vec![cap(format!("{}/8", s.places.len()))],
+        );
+        let mut saved = vec![note(
+            if s.places.is_empty() {
+                "Cities you choose are kept here so you can switch quickly."
+            } else {
+                "Choose Use to switch city."
+            },
+            "dim",
+        )];
         for (i, p) in s.places.iter().enumerate() {
             let selected = !self.actual_auto() && self.place().is_some_and(|x| x.same(p));
-            saved.push(line(
+            let row = line(
                 vec![
-                    badge("map-pin", if selected { GREEN } else { GREY }, 28),
+                    badge("map-pin", if selected { GREEN } else { GREY }, 30),
                     words(&p.name, p.label()),
                 ],
                 vec![
@@ -866,22 +942,16 @@ impl App {
                     button(format!("forget:{i}"), "", "x-circle", false, false),
                 ],
                 8,
-            ));
+            );
+            saved.push(if selected { card(vec![row], 8, 8) } else { row });
         }
-        let subtitle = self.place().map_or_else(
-            || "Choose where you pray".into(),
-            |p| format!("Prayer times for {}", p.name),
-        );
-        page(
-            "pg:location",
-            self.header("Location", &subtitle, "map-pin", ROSE, Value::Null),
-            vec![
-                active,
-                card(auto, 8, 12),
-                card(search, 8, 12),
-                card(saved, 8, 12),
-            ],
-        )
+        blocks.extend([
+            card(auto, 8, 12),
+            card(search, 8, 12),
+            group(heading, saved),
+        ]);
+        let hero = blocks.remove(0);
+        page("pg:location", hero, blocks)
     }
     fn dropdown(
         &self,
@@ -960,14 +1030,18 @@ impl App {
                 .collect::<Vec<_>>();
             return page(
                 "pg:settings:method",
-                self.header(
+                self.sky_banner(
+                    m,
                     "Calculation method",
                     "Choose the convention used where you live",
-                    "calculator",
-                    TEAL,
-                    button("sub:back", "Back", "arrow-left", false, false),
+                    vec![],
                 ),
                 vec![
+                    line(
+                        vec![button("sub:back", "Back", "arrow-left", false, false)],
+                        vec![],
+                        8,
+                    ),
                     json!({"type":"list","items":items}),
                     note(
                         "Times are calculated on this computer, so changing the method takes effect immediately and works offline. Umm Al-Qura uses Isha 90 minutes after Maghrib all year.",
@@ -979,7 +1053,7 @@ impl App {
         if self.sub == "adjust" {
             let row = |key: &str, name: &str, num: i64, unit: &str, glyph: &str, tone: &str| {
                 line(
-                    vec![badge(glyph, tone, 26), text(name, "body", "text", false)],
+                    vec![badge(glyph, tone, 30), text(name, "body", "text", false)],
                     vec![
                         button(format!("adj:{key}:minus"), "", "minus", false, false),
                         mono(
@@ -997,10 +1071,10 @@ impl App {
                     8,
                 )
             };
-            let mut rows = vec![
-                section("Prayer times", "clock", BLUE, vec![]),
-                note("Minutes added to the calculated times (up to ±30).", "dim"),
-            ];
+            let mut rows = vec![note(
+                "Minutes added to the calculated times (up to ±30).",
+                "dim",
+            )];
             rows.extend(PRAYERS.into_iter().map(|n| {
                 row(
                     n,
@@ -1011,9 +1085,9 @@ impl App {
                     style(n).1,
                 )
             }));
-            let hijri = card(
+            let hijri = group(
+                section("Hijri date", "calendar-blank", GREEN, vec![]),
                 vec![
-                    section("Hijri date", "calendar-blank", GREEN, vec![]),
                     note(
                         format!(
                             "Use this if your local moon sighting differs. Today: {}",
@@ -1023,20 +1097,22 @@ impl App {
                     ),
                     row("hijri", "Day offset", s.hijri_adjust, "day", "moon", GREEN),
                 ],
-                8,
-                12,
             );
             return page(
                 "pg:settings:adjust",
-                self.header(
+                self.sky_banner(
+                    m,
                     "Fine-tune times",
                     "Match your local mosque timetable",
-                    "sliders-horizontal",
-                    BLUE,
-                    button("sub:back", "Back", "arrow-left", false, false),
+                    vec![],
                 ),
                 vec![
-                    card(rows, 8, 12),
+                    line(
+                        vec![button("sub:back", "Back", "arrow-left", false, false)],
+                        vec![],
+                        8,
+                    ),
+                    group(section("Prayer times", "clock", BLUE, vec![]), rows),
                     hijri,
                     line(
                         vec![button(
@@ -1055,35 +1131,30 @@ impl App {
         let switch = |key: &str, on, label: &str, detail: &str, glyph: &str, color: &str| {
             setting(label, detail, toggle(key, on), glyph, color)
         };
-        let display = card(
+        let display = group(
+            section("Display", "eye", BLUE, vec![]),
             vec![
-                section("Display", "eye", BLUE, vec![]),
-                column(
-                    vec![
-                        self.dropdown(
-                            "clock",
-                            "Clock",
-                            "How prayer times are written",
-                            ("clock", BLUE),
-                            &["12-hour", "24-hour"],
-                            usize::from(s.clock24),
-                        ),
-                        self.dropdown(
-                            "names",
-                            "Prayer names",
-                            "English or Arabic",
-                            ("translate", GREEN),
-                            &["English", "العربية"],
-                            usize::from(s.names == "ar"),
-                        ),
-                    ],
-                    10,
+                self.dropdown(
+                    "clock",
+                    "Clock",
+                    "How prayer times are written",
+                    ("clock", BLUE),
+                    &["12-hour", "24-hour"],
+                    usize::from(s.clock24),
+                ),
+                self.dropdown(
+                    "names",
+                    "Prayer names",
+                    "English or Arabic",
+                    ("translate", GREEN),
+                    &["English", "العربية"],
+                    usize::from(s.names == "ar"),
                 ),
                 switch(
                     "set:seconds",
                     s.seconds,
                     "Live seconds in countdown",
-                    "",
+                    "Counts down to the second",
                     "timer",
                     BLUE,
                 ),
@@ -1124,8 +1195,6 @@ impl App {
                     "dim",
                 ),
             ],
-            10,
-            12,
         );
         let count =
             s.adjust.values().filter(|v| **v != 0).count() + usize::from(s.hijri_adjust != 0);
@@ -1134,40 +1203,32 @@ impl App {
         } else {
             format!("{count} adjusted")
         };
-        let calc = card(
+        let calc = group(
+            section("Prayer calculation", "calculator", TEAL, vec![]),
             vec![
-                section("Prayer calculation", "calculator", TEAL, vec![]),
-                note("How prayer times are worked out for your city.", "dim"),
-                column(
-                    vec![
-                        self.dropdown(
-                            "school",
-                            "Asr time",
-                            "Hanafi starts Asr later",
-                            ("cloud-sun", TEAL),
-                            &["Standard", "Hanafi"],
-                            s.school as usize,
-                        ),
-                        setting(
-                            "Method",
-                            times::method(s.method).1,
-                            button("set:method", "Change", "list", false, false),
-                            "calculator",
-                            VIOLET,
-                        ),
-                        setting(
-                            "Time adjustments",
-                            &adjustment,
-                            button("set:adjust", "Adjust", "sliders-horizontal", false, false),
-                            "sliders-horizontal",
-                            BLUE,
-                        ),
-                    ],
-                    10,
+                self.dropdown(
+                    "school",
+                    "Asr time",
+                    "Hanafi starts Asr later",
+                    ("cloud-sun", TEAL),
+                    &["Standard", "Hanafi"],
+                    s.school as usize,
+                ),
+                setting(
+                    "Method",
+                    times::method(s.method).1,
+                    button("set:method", "Change", "list", false, false),
+                    "calculator",
+                    VIOLET,
+                ),
+                setting(
+                    "Time adjustments",
+                    &adjustment,
+                    button("set:adjust", "Adjust", "sliders-horizontal", false, false),
+                    "sliders-horizontal",
+                    BLUE,
                 ),
             ],
-            10,
-            12,
         );
         let mut reminders = vec![switch(
             "set:alerts",
@@ -1191,7 +1252,7 @@ impl App {
                     "set:at_time",
                     s.at_time,
                     "Alert when a prayer time begins",
-                    "",
+                    "At the start of each prayer",
                     "alarm",
                     ROSE,
                 ),
@@ -1205,49 +1266,30 @@ impl App {
                 ),
             ]);
         }
-        let remind = card(
+        let remind = group(section("Reminders", "alarm", ORANGE, vec![]), reminders);
+        let location = group(
+            section("Location", "map-pin", ROSE, vec![]),
             vec![
-                section("Reminders", "alarm", ORANGE, vec![]),
-                column(
-                    std::iter::once(json!({"type":"divider"}))
-                        .chain(reminders)
-                        .collect(),
-                    10,
+                switch(
+                    "set:auto",
+                    s.auto,
+                    "Automatic location",
+                    "Approximate, from your connection",
+                    "crosshair",
+                    TEAL,
+                ),
+                setting(
+                    "Current city",
+                    &self.place().map_or_else(|| "Not set".into(), |p| p.label()),
+                    button("nav:location", "Choose city", "map-trifold", false, false),
+                    "map-pin",
+                    ROSE,
                 ),
             ],
-            10,
-            12,
         );
-        let location = card(
+        let data = group(
+            section("Your data", "folder-open", GOLD, vec![]),
             vec![
-                section("Location", "map-pin", ROSE, vec![]),
-                column(
-                    vec![
-                        switch(
-                            "set:auto",
-                            s.auto,
-                            "Automatic location",
-                            "Approximate, from your connection",
-                            "crosshair",
-                            TEAL,
-                        ),
-                        setting(
-                            "Current city",
-                            &self.place().map_or_else(|| "Not set".into(), |p| p.label()),
-                            button("nav:location", "Choose city", "map-trifold", false, false),
-                            "map-pin",
-                            ROSE,
-                        ),
-                    ],
-                    10,
-                ),
-            ],
-            10,
-            12,
-        );
-        let data = card(
-            vec![
-                section("Your data", "folder-open", GOLD, vec![]),
                 note(
                     "Settings and saved places are kept on this computer, including across updates.",
                     "dim",
@@ -1260,17 +1302,14 @@ impl App {
                     GOLD,
                 ),
             ],
-            8,
-            12,
         );
         page(
             "pg:settings",
-            self.header(
+            self.sky_banner(
+                m,
                 "Settings",
                 "Display, calculation, reminders and location",
-                "gear",
-                VIOLET,
-                Value::Null,
+                vec![],
             ),
             vec![display, calc, remind, location, data],
         )

@@ -50,7 +50,8 @@ async function main(python) {
         assert.ok(times.length>=6,"The dashboard must show the calculated schedule");
         await until("tile",x=>x.text?.startsWith("in "));
         await until("badge",x=>x.kind==="ring");
-        await until("preview",x=>x.size===(python?14:40)&&x.type==="spacer");
+        await until("preview",x=>python?x.type==="spacer"&&x.size===14:x.type==="canvas"&&x.width===256);
+        if (!python) await until("popup",x=>x.type==="canvas"&&x.width===332&&x.height===218);
         await until("popup",x=>x.id==="bar:open");
         if (!python) {
             assert.ok(!walk(last("bar"),x=>x.id==="bar:hide"),"Fenn provides its own Hide menu item");
