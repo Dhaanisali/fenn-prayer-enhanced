@@ -35,7 +35,7 @@ pub fn get(host: &str, path: &str) -> Result<(u32, Vec<u8>), String> {
     }
     let host = wide(host);
     let path = wide(path);
-    let agent = wide("Fenn-Prayer-Companion/4.0");
+    let agent = wide("Fenn-Prayer-Companion/4.1");
     // All handles are confined to this blocking worker call. WinHTTP validates TLS.
     unsafe {
         let session = Handle::new(WinHttpOpen(

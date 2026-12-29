@@ -41,7 +41,8 @@ pub fn method(id: i64) -> (i64, &'static str, f64, f64, bool) {
 }
 
 /// Minutes an authority adds to the calculated times in its published timetable.
-/// Diyanet: Istanbul and Ankara, 19 dates across 2027. Dubai: iacad.gov.ae, 29 December 2026.
+/// Diyanet: Istanbul and Ankara, 19 dates across 2027. Dubai: iacad.gov.ae, 29 December 2026;
+/// February and July 2026 from tables printed by whatson.ae and bayut.com.
 fn official(method: i64, prayer: &str) -> i64 {
     match (method, prayer) {
         (13, "Sunrise") => -7,
@@ -389,7 +390,8 @@ mod tests {
 
     #[test]
     fn matches_official_turkey_and_dubai_timetables_within_a_minute() {
-        // namazvakitleri.diyanet.gov.tr (Istanbul, Ankara) and iacad.gov.ae (Dubai).
+        // namazvakitleri.diyanet.gov.tr (Istanbul, Ankara) and iacad.gov.ae (Dubai, December;
+        // February is from whatson.ae and July from bayut.com).
         for (date, [lat, lon, offset, method], official) in [
             (
                 "2027-01-01",
@@ -490,6 +492,16 @@ mod tests {
                 "2026-12-29",
                 [25.2048, 55.2708, 4., 16.],
                 "05:41 06:59 12:24 15:20 17:42 19:01",
+            ),
+            (
+                "2026-02-18",
+                [25.2048, 55.2708, 4., 16.],
+                "05:34 06:48 12:36 15:50 18:18 19:32",
+            ),
+            (
+                "2026-07-01",
+                [25.2048, 55.2708, 4., 16.],
+                "04:02 05:29 12:26 15:46 19:16 20:43",
             ),
         ] {
             let n: Vec<i64> = date.split('-').map(|v| v.parse().unwrap()).collect();

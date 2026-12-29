@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.1.0 (2026-12-29)
 
 ### Added
 - **A sky on the notch and the taskbar.** The Today page, the wide and large tiles, the taskbar popup and the hover card show the day as a path over a skyline: the sun or moon sits where it is now, the sky follows the real time of day, and each prayer has its own colour. The Today page and the popup list the five prayers side by side.
